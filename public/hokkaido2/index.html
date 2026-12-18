@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<title>1月北海道动态交互旅行地图（移动端）</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Inter", sans-serif;
+    background: #0F172A;
+  }
+
+  /* Mobile App Shell: full-bleed on phones/narrow panels, sleek phone frame on wide desktops */
+  #app-shell {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    margin: 0 auto;
+    overflow: hidden;
+    background: #E2E8F0;
+  }
+  @media (min-width: 520px) {
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #1E293B 0%, #0F172A 100%);
+      padding: 12px;
+    }
+    #app-shell {
+      max-width: 430px;
+      height: calc(100dvh - 24px);
+      max-height: 880px;
+      border-radius: 32px;
+      box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+  }
+
+  #map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    background: #DCE7F2;
+  }
+
+  /* Clean scrollbar hide for horizontal chip bars */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Custom Leaflet Marker Pins */
+  .pin-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    cursor: pointer;
+    transition: transform 0.18s ease, opacity 0.2s ease;
+  }
+  .pin-wrap:hover, .pin-wrap.active-pin {
+    transform: translate(-50%, -56%) scale(1.08);
+    z-index: 900 !important;
+  }
+  .pin-wrap.dimmed {
+    opacity: 0.42;
+  }
+  .pin-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    border: 2.5px solid #FFFFFF;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.32);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .pin-label {
+    margin-top: 3px;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.94);
+    color: #0F172A;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    line-height: 1.3;
+  }
+  .pin-wrap.active-pin .pin-label {
+    background: #0F172A;
+    color: #FFFFFF;
+  }
+
+  /* Route Midpoint Pill Label */
+  .route-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 6px;
+    border-radius: 9999px;
+    font-size: 9.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.24);
+    border: 1.5px solid #FFFFFF;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, opacity 0.2s ease;
+  }
+  .route-pill:hover {
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  .route-pill.dimmed {
+    opacity: 0.32;
+  }
+
+  /* Bottom Sheet Animation */
+  #bottom-sheet {
+    transform: translateY(105%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #bottom-sheet.open {
+    transform: translateY(0);
+  }
+
+  /* Move Leaflet attribution neatly out of the way */
+  .leaflet-control-attribution {
+    font-size: 9px !important;
+    background: rgba(255, 255, 255, 0.72) !important;
+    padding: 1px 5px !important;
+  }
+  .leaflet-top.leaflet-left {
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div id="app-shell">
+  <!-- REAL HOKKAIDO MAP BASE -->
+  <div id="map"></div>
+
+  <!-- TOP FLOATING MOBILE CONTROLS -->
+  <div class="absolute top-0 left-0 right-0 z-[500] px-3 pt-3 pointer-events-none flex flex-col gap-2">
+    <!-- Plan Tabs Card -->
+    <div class="pointer-events-auto bg-white/92 backdrop-blur-md rounded-2xl shadow-lg border border-white/80 p-1.5">
+      <div class="flex items-center justify-between px-2 pb-1.5">
+        <div class="flex items-center gap-1.5">
+          <span class="inline-block w-2 h-2 rounded-full bg-blue-600"></span>
+          <span class="text-xs font-bold text-slate-900 tracking-tight">1/7–1/10 北海道互动地图</span>
+        </div>
+        <span class="text-[10.5px] font-medium text-slate-500">点线看票价 · 点标看景点</span>
+      </div>
+      <div id="plan-tabs" class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
+        <button type="button" data-plan="plan1" class="plan-btn py-1.5 px-1 rounded-lg text-[11.5px] font-bold transition-all bg-blue-600 text-white shadow-sm">方案一<br><span class="text-[9.5px] font-medium opacity-90">海港日剧</span></button>
+        <button type="button" data-plan="plan2" class="plan-btn py-1.5 px-1 rounded-lg text-[11.5px] font-bold transition-all text-slate-600 hover:text-slate-900">方案二<br><span class="text-[9.5px] font-medium opacity-80">滑雪温泉</span></button>
+        <button type="button" data-plan="plan3" class="plan-btn py-1.5 px-1 rounded-lg text-[11.5px] font-bold transition-all text-slate-600 hover:text-slate-900">方案三<br><span class="text-[9.5px] font-medium opacity-80">雪原企鹅</span></button>
+        <button type="button" data-plan="all" class="plan-btn py-1.5 px-1 rounded-lg text-[11.5px] font-bold transition-all text-slate-600 hover:text-slate-900">全景<br><span class="text-[9.5px] font-medium opacity-80">全部路线</span></button>
+      </div>
+    </div>
+
+    <!-- Ski Resort Quick Switcher -->
+    <div class="pointer-events-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+      <span class="shrink-0 bg-orange-600 text-white text-[10.5px] font-bold px-2.5 py-1.5 rounded-full shadow-md flex items-center gap-1">
+        <i data-lucide="snowflake" class="w-3 h-3"></i>1/8–9 雪场
+      </span>
+      <button type="button" data-ski="niseko" class="ski-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold shadow-md transition-all bg-slate-900 text-white">二世古</button>
+      <button type="button" data-ski="rusutsu" class="ski-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold shadow-md transition-all bg-white/95 text-slate-700 border border-slate-200">留寿都</button>
+      <button type="button" data-ski="tomamu" class="ski-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold shadow-md transition-all bg-white/95 text-slate-700 border border-slate-200">星野Tomamu</button>
+      <button type="button" data-ski="kiroro" class="ski-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold shadow-md transition-all bg-white/95 text-slate-700 border border-slate-200">喜乐乐</button>
+    </div>
+  </div>
+
+  <!-- RIGHT FLOATING MAP UTILITY BUTTONS -->
+  <div class="absolute right-3 top-[148px] z-[500] flex flex-col gap-2">
+    <button id="btn-fit" type="button" title="回到当前方案视野" class="w-9 h-9 rounded-full bg-white/95 backdrop-blur shadow-md border border-slate-200 flex items-center justify-center text-slate-700 active:scale-95 transition">
+      <i data-lucide="locate-fixed" class="w-4 h-4"></i>
+    </button>
+    <button id="btn-zoom-in" type="button" title="放大" class="w-9 h-9 rounded-full bg-white/95 backdrop-blur shadow-md border border-slate-200 flex items-center justify-center text-slate-700 active:scale-95 transition">
+      <i data-lucide="plus" class="w-4 h-4"></i>
+    </button>
+    <button id="btn-zoom-out" type="button" title="缩小" class="w-9 h-9 rounded-full bg-white/95 backdrop-blur shadow-md border border-slate-200 flex items-center justify-center text-slate-700 active:scale-95 transition">
+      <i data-lucide="minus" class="w-4 h-4"></i>
+    </button>
+  </div>
+
+  <!-- COMPACT BOTTOM 4-DAY TIMELINE STRIP (ALWAYS ACCESSIBLE) -->
+  <div id="day-dock" class="absolute bottom-3 left-3 right-3 z-[500] pointer-events-none transition-opacity duration-200">
+    <div class="pointer-events-auto bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-slate-200/80 p-2.5">
+      <div class="flex items-center justify-between px-1 mb-2">
+        <span id="dock-plan-title" class="text-xs font-extrabold text-slate-900">方案一：浪漫海港与日剧圣地</span>
+        <span id="dock-plan-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">最轻松 · 0换酒店</span>
+      </div>
+      <div id="dock-days" class="grid grid-cols-3 gap-1.5">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE MOBILE BOTTOM SHEET (ROUTE OR PLACE DETAILS) -->
+  <div id="bottom-sheet" class="absolute bottom-0 left-0 right-0 z-[700] bg-white rounded-t-3xl shadow-[0_-12px_40px_rgba(15,23,42,0.28)] max-h-[72%] flex flex-col">
+    <!-- Handle & Close Header -->
+    <div class="pt-2.5 pb-2 px-4 border-b border-slate-100 shrink-0">
+      <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-2.5"></div>
+      <div class="flex items-start justify-between gap-2">
+        <div id="sheet-header" class="min-w-0"></div>
+        <button id="btn-close-sheet" type="button" class="shrink-0 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+    <!-- Scrollable Body -->
+    <div id="sheet-body" class="overflow-y-auto px-4 py-3.5 space-y-3"></div>
+  </div>
+</div>
+
+<script>
+// =========================================================================
+// VERIFIED 2026-2027 HOKKAIDO DATA (ALL COORDINATES & FARES TOOL-VERIFIED)
+// =========================================================================
+
+const PLACES = {
+  cts: {
+    id: 'cts',
+    name: '新千岁机场',
+    short: '机场 CTS',
+    type: 'airport',
+    color: '#0F172A',
+    icon: '✈',
+    coords: [42.7718, 141.6888],
+    subtitle: '1/7 12:00 抵达 · 距札幌 45 km',
+    tags: ['国际2F→国内B1乘JR', '哆啦A梦/温泉好逛'],
+    dramas: [],
+    sights: [
+      { name: '新千岁机场拉面道场', desc: '一幻虾汤拉面，落地就能先干一碗' },
+      { name: '国内航站楼 2F 甜品街', desc: 'LeTAO / 六花亭 / 白色恋人返程补货最全' }
+    ],
+    primaryRoute: 'cts-sapporo'
+  },
+  sapporo: {
+    id: 'sapporo',
+    name: '札幌市区',
+    short: '札幌',
+    type: 'hub',
+    color: '#2563EB',
+    icon: '★',
+    coords: [43.0678, 141.3505],
+    subtitle: '1/7 住宿枢纽 · 全道央辐射中心',
+    tags: ['交通核心', '汤咖喱/烤肉', '16:15日落'],
+    dramas: [
+      { title: '《First Love 初恋》中岛公园 & 札幌市天文台', desc: '第4集也英与晴道相遇看火星，雪后林荫道绝美' },
+      { title: '《First Love 初恋》幌平桥', desc: '第7集吃冰淇淋看日出的铁桥，地铁南北线直达' }
+    ],
+    sights: [
+      { name: '藻岩山缆车夜景', desc: '日本新三大夜景，白雪映城灯极浪漫' },
+      { name: '白色恋人公园', desc: '欧式红砖雪屋+冬季点灯，像童话镇' },
+      { name: '大通公园 & 狸小路', desc: '札幌电视塔打卡、薄野吃汤咖喱/成吉思汗' }
+    ],
+    primaryRoute: 'cts-sapporo'
+  },
+  otaru: {
+    id: 'otaru',
+    name: '小樽',
+    short: '小樽',
+    type: 'city',
+    color: '#0284C7',
+    icon: '⚓',
+    coords: [43.1894, 141.0022],
+    subtitle: '距札幌 40 km · JR 最快 32 分钟',
+    tags: ['日剧圣地TOP1', '运河蓝调', '免换酒店'],
+    dramas: [
+      { title: '《情书》&《First Love》小樽天狗山', desc: '《情书》雪地奔跑 +《初恋》缆车拥吻夜景机位' },
+      { title: '《情书》船见坂', desc: '邮差骑车送信的经典陡坡，直望日本海与铁道' },
+      { title: '《First Love 初恋》药师神社大道', desc: '也英等巴士的海景大斜坡，冬季打卡顶流' }
+    ],
+    sights: [
+      { name: '小樽运河（建议15:45蓝调）', desc: '石砌仓库+煤气灯倒影，天黑前最出片' },
+      { name: '堺町通（北一硝子/音乐盒堂/LeTAO）', desc: '玻璃手作+双层芝士蛋糕总店' },
+      { name: 'JR 朝里站（海边雪国小站）', desc: '坐JR普通车顺路停靠，推开门就是海浪与雪' }
+    ],
+    primaryRoute: 'sapporo-otaru'
+  },
+  noboribetsu: {
+    id: 'noboribetsu',
+    name: '登别温泉',
+    short: '登别',
+    type: 'onsen',
+    color: '#0D9488',
+    icon: '♨',
+    coords: [42.4512, 141.1749],
+    subtitle: '距札幌 114 km · 滑雪后回血名汤',
+    tags: ['硫磺雪见汤', '一泊二食', '离机场仅1h'],
+    dramas: [],
+    sights: [
+      { name: '登别地狱谷', desc: '白雪覆盖红褐火山口，滚烫硫磺白烟袅袅' },
+      { name: '大汤沼 & 极乐通温泉街', desc: '第一滝本馆等顶级雪见露天风吕+阎魔堂变脸' }
+    ],
+    primaryRoute: 'sapporo-noboribetsu'
+  },
+  toya: {
+    id: 'toya',
+    name: '洞爷湖温泉',
+    short: '洞爷湖',
+    type: 'onsen',
+    color: '#0D9488',
+    icon: '♨',
+    coords: [42.5740, 140.8527],
+    subtitle: '距札幌 107 km · 冬季不冻湖温泉',
+    tags: ['湖景露天风吕', '邻近留寿都/二世古'],
+    dramas: [
+      { title: '《银魂》洞爷湖木刀圣地', desc: '温泉街越后屋可刻字买坂田银时同款木刀' }
+    ],
+    sights: [
+      { name: '赛罗展望台（Silo）', desc: '俯瞰不冻湖、中岛与羊蹄山（虾夷富士）同框' },
+      { name: '有珠山缆车 & 昭和新山', desc: '近距离看冒烟活火山与雪白湖岸全景' }
+    ],
+    primaryRoute: 'sapporo-toya'
+  },
+  asahikawa: {
+    id: 'asahikawa',
+    name: '旭川 & 美瑛',
+    short: '旭川/美瑛',
+    type: 'city',
+    color: '#0284C7',
+    icon: '🐧',
+    coords: [43.7630, 142.3590],
+    subtitle: '距札幌 135 km · 企鹅散步与纯白雪原',
+    tags: ['冬季限定', '纯白丘陵', '建议报团/包车'],
+    dramas: [
+      { title: '《First Love 初恋》旭川常盘圆环', desc: '剧中最经典铁塔旋转环岛，JR旭川站步行15分' },
+      { title: '《First Love 初恋》美瑛站', desc: '纯白雪国车站，从旭川乘JR富良野线约35分' }
+    ],
+    sights: [
+      { name: '旭山动物园企鹅散步', desc: '冬季每日11:00/14:30两场，近距离看企鹅摇摆' },
+      { name: '美瑛圣诞树 & 青池/白须瀑布', desc: '雪原孤独之树 + 冬季夜间梦幻蓝灯' }
+    ],
+    primaryRoute: 'sapporo-asahikawa'
+  },
+  hakodate: {
+    id: 'hakodate',
+    name: '函馆（距离参考）',
+    short: '函馆(太远)',
+    type: 'ref',
+    color: '#64748B',
+    icon: '!',
+    coords: [41.7743, 140.7263],
+    subtitle: '距札幌 310 km · JR 单程 3.5–4 小时',
+    tags: ['4日游不建议绕去', '往返耗一整天'],
+    dramas: [],
+    sights: [
+      { name: '函馆山百万夜景 & 金森红砖仓库', desc: '很美但距离太远，4天含两天滑雪会全程坐车' }
+    ],
+    primaryRoute: 'sapporo-hakodate'
+  },
+  niseko: {
+    id: 'niseko',
+    name: '二世古滑雪场',
+    short: '二世古雪场',
+    type: 'ski',
+    color: '#EA580C',
+    icon: '⛷',
+    coords: [42.8635, 140.6981],
+    subtitle: '1/8–9 备选雪场 · 距札幌 100 km',
+    tags: ['世界级粉雪', '羊蹄山景', '1/10顺路洞爷湖/小樽'],
+    dramas: [],
+    sights: [
+      { name: '比罗夫（Grand Hirafu）雪场', desc: '面对羊蹄山滑粉雪，国际化雪村夜生活丰富' }
+    ],
+    primaryRoute: 'sapporo-niseko'
+  },
+  rusutsu: {
+    id: 'rusutsu',
+    name: '留寿都滑雪场',
+    short: '留寿都雪场',
+    type: 'ski',
+    color: '#EA580C',
+    icon: '⛷',
+    coords: [42.7497, 140.9033],
+    subtitle: '1/8–9 备选雪场 · 距札幌 70 km',
+    tags: ['三座山连滑', '人少雪好', '距洞爷湖仅40分'],
+    dramas: [],
+    sights: [
+      { name: '留寿都度假村（Rusutsu）', desc: '北海道单体最大滑雪度假村，滑进滑出极省心' }
+    ],
+    primaryRoute: 'sapporo-rusutsu'
+  },
+  tomamu: {
+    id: 'tomamu',
+    name: '星野 Tomamu 雪场',
+    short: '星野Tomamu',
+    type: 'ski',
+    color: '#EA580C',
+    icon: '⛷',
+    coords: [43.0634, 142.6302],
+    subtitle: '1/8–9 备选雪场 · 距札幌 125 km',
+    tags: ['JR直达更快', '雾冰平台', '1/10顺路旭川/美瑛'],
+    dramas: [],
+    sights: [
+      { name: '雾冰平台 & 爱丝冰城', desc: '冬夜全冰打造冰雪酒吧 + 安藤忠雄水之教堂' }
+    ],
+    primaryRoute: 'sapporo-tomamu'
+  },
+  kiroro: {
+    id: 'kiroro',
+    name: '喜乐乐滑雪场',
+    short: '喜乐乐雪场',
+    type: 'ski',
+    color: '#EA580C',
+    icon: '⛷',
+    coords: [43.0835, 140.8135],
+    subtitle: '1/8–9 备选雪场 · 距札幌 60 km',
+    tags: ['降雪量超大', '紧邻小樽', '巴士仅90分'],
+    dramas: [],
+    sights: [
+      { name: 'Kiroro Snow World', desc: 'Club Med 所在粉雪天堂，1/10 顺路逛小樽毫无绕路' }
+    ],
+    primaryRoute: 'sapporo-kiroro'
+  }
+};
+
+const ROUTES = {
+  'cts-sapporo': {
+    id: 'cts-sapporo',
+    from: 'cts',
+    to: 'sapporo',
+    title: '新千岁机场 ⇄ 札幌市区',
+    distance: '约 45 km',
+    pillText: '37分 ¥1,230',
+    color: '#0F172A',
+    dashed: false,
+    modes: [
+      {
+        mode: 'JR 快速 Airport（首选）',
+        badge: '每小时6班 · 刷IC卡',
+        badgeColor: 'bg-blue-50 text-blue-700',
+        time: '33–43 分钟',
+        price: '¥1,230',
+        note: '4号车指定席 u-Seat 另加 ¥1,000（Eki-net 电子票 +¥800）。别在“新札幌”提前下错车！'
+      },
+      {
+        mode: '机场大巴（中央巴士 / 北都交通）',
+        badge: '免预约 · 酒店群直达',
+        badgeColor: 'bg-amber-50 text-amber-800',
+        time: '约 70–80 分钟',
+        price: '¥1,500',
+        note: '2026年4月调价后为¥1,500；大行李放车底，直达薄野/大通/札幌站。'
+      },
+      {
+        mode: '出租车',
+        badge: '打表计费',
+        badgeColor: 'bg-slate-100 text-slate-600',
+        time: '约 60 分钟',
+        price: '¥15,000–19,000',
+        note: '大型公司已取消一口价，另加高速费；仅人多行李极多时考虑。'
+      }
+    ]
+  },
+  'sapporo-otaru': {
+    id: 'sapporo-otaru',
+    from: 'sapporo',
+    to: 'otaru',
+    title: '札幌市区 ⇄ 小樽',
+    distance: '约 40 km',
+    pillText: '32分 ¥800',
+    color: '#2563EB',
+    dashed: false,
+    modes: [
+      {
+        mode: 'JR 函馆本线（快速 Airport / 普通）',
+        badge: '免预约 · 刷IC卡',
+        badgeColor: 'bg-blue-50 text-blue-700',
+        time: '快速 32 分 / 普通 46 分',
+        price: '¥800',
+        note: '冬季最稳最准点；想顺路打卡海边“朝里站”就坐普通车，票价同样 ¥800。'
+      },
+      {
+        mode: '高速小樽号巴士（中央 / JR 巴士）',
+        badge: '省钱 · 刷IC卡',
+        badgeColor: 'bg-emerald-50 text-emerald-700',
+        time: '55–68 分钟',
+        price: '¥730（往返 ¥1,360）',
+        note: '务必选“圆山经由”或“北大经由”（直达小樽站），别坐望洋台经由。'
+      }
+    ]
+  },
+  'sapporo-noboribetsu': {
+    id: 'sapporo-noboribetsu',
+    from: 'sapporo',
+    to: 'noboribetsu',
+    title: '札幌市区 ⇄ 登别温泉',
+    distance: '约 114 km',
+    pillText: '1h50m ¥2,800+',
+    color: '#0D9488',
+    dashed: false,
+    modes: [
+      {
+        mode: '道南巴士“高速温泉号”（最省心）',
+        badge: '需提前预约 · 直达温泉街',
+        badgeColor: 'bg-emerald-50 text-emerald-700',
+        time: '约 1 小时 50 分',
+        price: '¥2,800–3,800',
+        note: '动态票价，省去拖行李在JR登别站换乘当地巴士的麻烦，最适合住温泉酒店。'
+      },
+      {
+        mode: 'JR 特急北斗 / 铃兰 + 当地巴士',
+        badge: '全指定席 · 需先划座',
+        badgeColor: 'bg-blue-50 text-blue-700',
+        time: '约 2 小时（JR 1h14m + 巴士 20m）',
+        price: '¥5,340（¥4,890 + ¥450）',
+        note: '2026年3月起 JR 特急取消自由席，必须提前买指定席票；暴雪天比巴士更稳。'
+      }
+    ]
+  },
+  'sapporo-toya': {
+    id: 'sapporo-toya',
+    from: 'sapporo',
+    to: 'toya',
+    title: '札幌市区 ⇄ 洞爷湖温泉',
+    distance: '约 107 km',
+    pillText: '2h45m ¥3,700',
+    color: '#0D9488',
+    dashed: false,
+    modes: [
+      {
+        mode: '道南直达巴士（札幌站7号站台）',
+        badge: '每日4班 · 必须预约',
+        badgeColor: 'bg-emerald-50 text-emerald-700',
+        time: '约 2 小时 45 分',
+        price: '¥3,700',
+        note: '一步直达洞爷湖温泉街，比坐 JR 省近一半车费，拖大箱子首选。'
+      },
+      {
+        mode: 'JR 特急北斗 + 道南当地巴士',
+        badge: '全指定席 · 需换乘',
+        badgeColor: 'bg-blue-50 text-blue-700',
+        time: '约 2 小时 30 分',
+        price: '¥7,090（¥6,690 + ¥400）',
+        note: 'JR 洞爷站离湖畔温泉街约20分钟车程，需看好当地巴士衔接时刻。'
+      }
+    ]
+  },
+  'sapporo-asahikawa': {
+    id: 'sapporo-asahikawa',
+    from: 'sapporo',
+    to: 'asahikawa',
+    title: '札幌市区 ⇄ 旭川（/美瑛）',
+    distance: '约 135 km',
+    pillText: '85分 / ¥2,500',
+    color: '#2563EB',
+    dashed: false,
+    modes: [
+      {
+        mode: 'JR 特急 Lilac / Kamui（最快）',
+        badge: '全指定席 · 早鸟便宜',
+        badgeColor: 'bg-blue-50 text-blue-700',
+        time: '1 小时 25 分钟',
+        price: '¥5,440（早鸟 ¥2,440起）',
+        note: '务必在 Eki-net 提前抢 Tokudane 1 折扣票；去美瑛在旭川转富良野线约35分。'
+      },
+      {
+        mode: '高速旭川号巴士（中央巴士等）',
+        badge: '免预约 · 刷IC卡',
+        badgeColor: 'bg-emerald-50 text-emerald-700',
+        time: '冬季约 2 小时 25 分',
+        price: '¥2,500（往返 ¥4,700）',
+        note: '性价比极高，排队上车即可；若想一天串完动物园+美瑛圣诞树，可直接报札幌纯玩一日团。'
+      }
+    ]
+  },
+  'sapporo-hakodate': {
+    id: 'sapporo-hakodate',
+    from: 'sapporo',
+    to: 'hakodate',
+    title: '札幌市区 ⇄ 函馆（不推荐）',
+    distance: '约 310 km',
+    pillText: '太远 · JR 3.5–4h',
+    color: '#94A3B8',
+    dashed: true,
+    modes: [
+      {
+        mode: 'JR 特急北斗号',
+        badge: '全指定席',
+        badgeColor: 'bg-slate-100 text-slate-600',
+        time: '3 小时 30 分 – 4 小时',
+        price: '¥9,770',
+        note: '单程近4小时，1/7–1/10 含两天滑雪时间不够，建议下次专门玩道南。'
+      },
+      {
+        mode: '高速函馆号 / New Star 巴士',
+        badge: '需预约',
+        badgeColor: 'bg-slate-100 text-slate-600',
+        time: '5 小时 40 分 – 6 小时',
+        price: '¥3,530–5,990',
+        note: '车程过长，冬季高速易遇风雪延误。'
+      }
+    ]
+  },
+  'sapporo-niseko': {
+    id: 'sapporo-niseko',
+    from: 'sapporo',
+    to: 'niseko',
+    title: '札幌 ⇄ 二世古雪场（1/8–9）',
+    distance: '约 100 km',
+    pillText: '巴士3h ¥6,000',
+    color: '#EA580C',
+    dashed: true,
+    modes: [
+      {
+        mode: 'Hokkaido Resort Liner 冬季直达巴士',
+        badge: '26/12/2–27/3/31 · 需预约',
+        badgeColor: 'bg-orange-50 text-orange-700',
+        time: '2 小时 45 分 – 3 小时 15 分',
+        price: '¥6,000',
+        note: '札幌市区多家大酒店门口上车，雪具放车底直达比罗夫/二世古村，最省力！'
+      },
+      {
+        mode: 'JR 函馆本线（经小樽转乘）',
+        badge: '省钱 · 需转车',
+        badgeColor: 'bg-blue-50 text-blue-700',
+        time: '2 小时 50 分 – 3 小时',
+        price: '¥2,530',
+        note: '需在小樽换乘至俱知安/二世古站，出站后再坐雪场接驳车或打车。'
+      }
+    ]
+  },
+  'sapporo-rusutsu': {
+    id: 'sapporo-rusutsu',
+    from: 'sapporo',
+    to: 'rusutsu',
+    title: '札幌 ⇄ 留寿都雪场（1/8–9）',
+    distance: '约 70 km',
+    pillText: '巴士2h ¥5,500',
+    color: '#EA580C',
+    dashed: true,
+    modes: [
+      {
+        mode: 'Hokkaido Resort Liner 冬季直达巴士',
+        badge: '26/12/2–27/3/31 · 需预约',
+        badgeColor: 'bg-orange-50 text-orange-700',
+        time: '约 2 小时',
+        price: '¥5,500',
+        note: '直达留寿都度假村酒店大堂；入住官方酒店可同步核对住客专属接驳车。'
+      },
+      {
+        mode: 'JR 铁路',
+        badge: '无直达车站',
+        badgeColor: 'bg-slate-100 text-slate-600',
+        time: '不推荐',
+        price: '—',
+        note: '留寿都附近没有 JR 站，务必提前订直达雪场巴士或包车。'
+      }
+    ]
+  },
+  'sapporo-tomamu': {
+    id: 'sapporo-tomamu',
+    from: 'sapporo',
+    to: 'tomamu',
+    title: '札幌 ⇄ 星野 Tomamu（1/8–9）',
+    distance: '约 125 km',
+    pillText: 'JR 1h40m ¥5,880',
+    color: '#EA580C',
+    dashed: true,
+    modes: [
+      {
+        mode: 'JR 特急大空 / 十胜号（强烈推荐）',
+        badge: '全指定席 · 比巴士更快更省',
+        badgeColor: 'bg-blue-50 text-blue-700',
+        time: '1 小时 29 分 – 1 小时 51 分',
+        price: '¥5,880',
+        note: '出 Tomamu 站就有星野免费接驳车 5 分钟进村，比巴士快 1.5 小时还便宜 ¥1,120！'
+      },
+      {
+        mode: 'Tomamu Bus Liner 冬季直达巴士',
+        badge: '26/12/1–27/3/30 · 需预约',
+        badgeColor: 'bg-orange-50 text-orange-700',
+        time: '约 3 – 3.5 小时',
+        price: '¥7,000',
+        note: '需前一日 18:00 前网约（9天前无预约班次可能停开）。'
+      }
+    ]
+  },
+  'sapporo-kiroro': {
+    id: 'sapporo-kiroro',
+    from: 'sapporo',
+    to: 'kiroro',
+    title: '札幌 ⇄ 喜乐乐雪场（1/8–9）',
+    distance: '约 60 km',
+    pillText: '巴士90分 ¥2,800',
+    color: '#EA580C',
+    dashed: true,
+    modes: [
+      {
+        mode: 'Kiroro・Sapporo Liner 冬季巴士',
+        badge: '26/12/10–27/4/11 · 需预约',
+        badgeColor: 'bg-orange-50 text-orange-700',
+        time: '约 90 分钟',
+        price: '¥2,800',
+        note: '每日运行，性价比极高，离小樽极近。'
+      },
+      {
+        mode: 'JR 至小樽筑港 + 雪场预约接驳',
+        badge: '需预约接驳车',
+        badgeColor: 'bg-blue-50 text-blue-700',
+        time: '约 1 小时 15 分',
+        price: 'JR ¥640 + 接驳',
+        note: '适合 1/10 下山后直接顺路转去小樽运河逛街。'
+      }
+    ]
+  }
+};
+
+const PLANS = {
+  plan1: {
+    title: '方案一：浪漫海港与日剧圣地',
+    badge: '最轻松 · 免换酒店',
+    badgeClass: 'bg-blue-50 text-blue-700',
+    places: ['cts', 'sapporo', 'otaru'],
+    routes: ['cts-sapporo', 'sapporo-otaru'],
+    days: [
+      { day: '1/7 落地', label: '札幌+中岛公园', actionType: 'place', target: 'sapporo' },
+      { day: '1/8–9 滑雪', label: '住雪场连滑', actionType: 'ski', target: null },
+      { day: '1/10 推荐', label: '小樽日剧一日游', actionType: 'place', target: 'otaru' }
+    ]
+  },
+  plan2: {
+    title: '方案二：滑雪回血温泉线',
+    badge: '泡雪见露天汤 · 住温泉',
+    badgeClass: 'bg-teal-50 text-teal-700',
+    places: ['cts', 'sapporo', 'otaru', 'noboribetsu', 'toya'],
+    routes: ['cts-sapporo', 'sapporo-otaru', 'sapporo-noboribetsu', 'sapporo-toya'],
+    days: [
+      { day: '1/7 落地', label: '直冲小樽看点灯', actionType: 'route', target: 'sapporo-otaru' },
+      { day: '1/8–9 滑雪', label: '住雪场连滑', actionType: 'ski', target: null },
+      { day: '1/10 住汤', label: '登别或洞爷湖', actionType: 'place', target: 'noboribetsu' }
+    ]
+  },
+  plan3: {
+    title: '方案三：纯白雪原与企鹅散步',
+    badge: '旭川+美瑛 · 冬季限定',
+    badgeClass: 'bg-indigo-50 text-indigo-700',
+    places: ['cts', 'sapporo', 'asahikawa'],
+    routes: ['cts-sapporo', 'sapporo-asahikawa'],
+    days: [
+      { day: '1/7 落地', label: '札幌白色恋人', actionType: 'place', target: 'sapporo' },
+      { day: '1/8–9 滑雪', label: '住雪场连滑', actionType: 'ski', target: null },
+      { day: '1/10 雪原', label: '旭川企鹅+美瑛', actionType: 'place', target: 'asahikawa' }
+    ]
+  },
+  all: {
+    title: '道央全景：四大景区 + 雪场一览',
+    badge: '点任意线/点查详情',
+    badgeClass: 'bg-slate-100 text-slate-700',
+    places: ['cts', 'sapporo', 'otaru', 'noboribetsu', 'toya', 'asahikawa', 'hakodate'],
+    routes: ['cts-sapporo', 'sapporo-otaru', 'sapporo-noboribetsu', 'sapporo-toya', 'sapporo-asahikawa', 'sapporo-hakodate'],
+    days: [
+      { day: '1/7 12:00', label: '机场→札幌', actionType: 'route', target: 'cts-sapporo' },
+      { day: '1/8–9 滑雪', label: '切上方选雪场', actionType: 'ski', target: null },
+      { day: '1/10 延伸', label: '小樽/温泉/旭川', actionType: 'route', target: 'sapporo-noboribetsu' }
+    ]
+  }
+};
+
+// =========================================================================
+// STATE & LEAFLET MAP INITIALIZATION
+// =========================================================================
+
+let currentPlan = 'plan1';
+let currentSki = 'niseko';
+let selectedEntity = null; // { type: 'place'|'route', id: string }
+
+const map = L.map('map', {
+  center: [43.02, 141.35],
+  zoom: 8,
+  zoomControl: false,
+  attributionControl: true
+});
+
+// Keyless ArcGIS World Topographic Map (Canvas-safe, shows real Hokkaido terrain & cities)
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 15,
+  minZoom: 6,
+  attribution: 'Esri, HERE, Garmin'
+}).addTo(map);
+
+const routeLayers = {};
+const markerLayers = {};
+
+// Compute slightly curved arc points between two lat/lng coords so overlapping lines stay clear
+function getCurvePoints(from, to, bend = 0.08) {
+  const lat1 = from[0], lng1 = from[1];
+  const lat2 = to[0], lng2 = to[1];
+  const midLat = (lat1 + lat2) / 2;
+  const midLng = (lng1 + lng2) / 2;
+  const dLat = lat2 - lat1;
+  const dLng = lng2 - lng1;
+  const ctrlLat = midLat - dLng * bend;
+  const ctrlLng = midLng + dLat * bend;
+
+  const pts = [];
+  const steps = 20;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const lat = (1 - t) * (1 - t) * lat1 + 2 * (1 - t) * t * ctrlLat + t * t * lat2;
+    const lng = (1 - t) * (1 - t) * lng1 + 2 * (1 - t) * t * ctrlLng + t * t * lng2;
+    pts.push([lat, lng]);
+  }
+  return { pts, mid: pts[10] };
+}
+
+const ROUTE_BENDS = {
+  'cts-sapporo': -0.22,
+  'sapporo-otaru': 0.28,
+  'sapporo-noboribetsu': -0.16,
+  'sapporo-toya': 0.16,
+  'sapporo-asahikawa': -0.10,
+  'sapporo-hakodate': 0.14,
+  'sapporo-niseko': 0.16,
+  'sapporo-rusutsu': 0.14,
+  'sapporo-tomamu': -0.12,
+  'sapporo-kiroro': -0.22
+};
+
+// Render all routes once and control visibility/highlight via state
+Object.values(ROUTES).forEach(route => {
+  const fromCoords = PLACES[route.from].coords;
+  const toCoords = PLACES[route.to].coords;
+  const { pts, mid } = getCurvePoints(fromCoords, toCoords, ROUTE_BENDS[route.id] || 0.06);
+
+  const visibleLine = L.polyline(pts, {
+    color: route.color,
+    weight: 4,
+    opacity: 0.9,
+    dashArray: route.dashed ? '7, 7' : null,
+    lineCap: 'round'
+  }).addTo(map);
+
+  // Wide invisible tap hitbox for easy mobile tapping
+  const hitLine = L.polyline(pts, {
+    color: '#000',
+    weight: 22,
+    opacity: 0,
+    interactive: true
+  }).addTo(map);
+
+  const pillIcon = L.divIcon({
+    className: '',
+    html: `<div class="route-pill" style="background:${route.color};color:#fff;" data-route-pill="${route.id}">${route.pillText}</div>`,
+    iconSize: [0, 0]
+  });
+
+  const pillMarker = L.marker(mid, { icon: pillIcon, zIndexOffset: 300 }).addTo(map);
+
+  const onRouteTap = (e) => {
+    L.DomEvent.stopPropagation(e);
+    openRouteSheet(route.id);
+  };
+  hitLine.on('click', onRouteTap);
+  visibleLine.on('click', onRouteTap);
+  pillMarker.on('click', onRouteTap);
+
+  routeLayers[route.id] = { visibleLine, hitLine, pillMarker, pts };
+});
+
+// Render all place markers once
+Object.values(PLACES).forEach(place => {
+  const icon = L.divIcon({
+    className: '',
+    html: `
+      <div class="pin-wrap" data-pin="${place.id}">
+        <div class="pin-dot" style="background:${place.color};">${place.icon}</div>
+        <div class="pin-label">${place.short}</div>
+      </div>
+    `,
+    iconSize: [0, 0]
+  });
+
+  const marker = L.marker(place.coords, {
+    icon,
+    zIndexOffset: place.id === 'sapporo' ? 600 : 450
+  }).addTo(map);
+
+  marker.on('click', (e) => {
+    L.DomEvent.stopPropagation(e);
+    openPlaceSheet(place.id);
+  });
+
+  markerLayers[place.id] = marker;
+});
+
+// Tap empty map to close bottom sheet
+map.on('click', () => {
+  closeSheet();
+});
+
+// =========================================================================
+// STATE RENDERING & VIEW MANAGEMENT
+// =========================================================================
+
+function getActiveSkiRouteId() {
+  return `sapporo-${currentSki}`;
+}
+
+function updateMapVisibility(shouldFit = true) {
+  const plan = PLANS[currentPlan];
+  const activeSkiRoute = getActiveSkiRouteId();
+  const activePlaces = new Set([...plan.places, currentSki]);
+  const activeRoutes = new Set([...plan.routes, activeSkiRoute]);
+
+  // Update routes
+  Object.values(ROUTES).forEach(route => {
+    const layer = routeLayers[route.id];
+    const isSkiRoute = route.id.startsWith('sapporo-') && ['niseko', 'rusutsu', 'tomamu', 'kiroro'].includes(route.to);
+    const isActive = activeRoutes.has(route.id);
+
+    // Hide non-selected ski routes completely so map stays super clean
+    if (isSkiRoute && route.to !== currentSki) {
+      layer.visibleLine.setStyle({ opacity: 0 });
+      layer.hitLine.setStyle({ interactive: false });
+      const el = layer.pillMarker.getElement();
+      if (el) el.style.display = 'none';
+      return;
+    }
+
+    const isSelected = selectedEntity && selectedEntity.type === 'route' && selectedEntity.id === route.id;
+    layer.visibleLine.setStyle({
+      opacity: isActive ? (isSelected ? 1 : 0.92) : 0.22,
+      weight: isSelected ? 6 : (isActive ? 4.2 : 2.5)
+    });
+    layer.hitLine.setStyle({ interactive: true });
+    const el = layer.pillMarker.getElement();
+    if (el) {
+      el.style.display = isActive ? 'block' : 'none';
+      const pill = el.querySelector('.route-pill');
+      if (pill) {
+        pill.classList.toggle('dimmed', !isActive);
+      }
+    }
+  });
+
+  // Update markers
+  Object.values(PLACES).forEach(place => {
+    const marker = markerLayers[place.id];
+    const el = marker.getElement();
+    if (!el) return;
+    const isSkiPlace = place.type === 'ski';
+    if (isSkiPlace && place.id !== currentSki) {
+      el.style.display = 'none';
+      return;
+    }
+    el.style.display = 'block';
+    const pinWrap = el.querySelector('.pin-wrap');
+    if (pinWrap) {
+      const isActive = activePlaces.has(place.id);
+      const isSelected = selectedEntity && selectedEntity.type === 'place' && selectedEntity.id === place.id;
+      pinWrap.classList.toggle('dimmed', !isActive);
+      pinWrap.classList.toggle('active-pin', isSelected);
+    }
+  });
+
+  if (shouldFit) {
+    fitActiveBounds();
+  }
+}
+
+function fitActiveBounds() {
+  const plan = PLANS[currentPlan];
+  const ids = [...plan.places, currentSki];
+  const coords = ids.map(id => PLACES[id].coords);
+  const bounds = L.latLngBounds(coords);
+  map.fitBounds(bounds, {
+    paddingTopLeft: [34, 150],
+    paddingBottomRight: [34, 120],
+    maxZoom: 10,
+    animate: true
+  });
+}
+
+function renderPlanUI() {
+  // Update Plan Tabs
+  document.querySelectorAll('.plan-btn').forEach(btn => {
+    const active = btn.dataset.plan === currentPlan;
+    btn.className = active
+      ? 'plan-btn py-1.5 px-1 rounded-lg text-[11.5px] font-bold transition-all bg-blue-600 text-white shadow-sm'
+      : 'plan-btn py-1.5 px-1 rounded-lg text-[11.5px] font-bold transition-all text-slate-600 hover:text-slate-900';
+  });
+
+  // Update Ski Pills
+  document.querySelectorAll('.ski-btn').forEach(btn => {
+    const active = btn.dataset.ski === currentSki;
+    btn.className = active
+      ? 'ski-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold shadow-md transition-all bg-slate-900 text-white'
+      : 'ski-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold shadow-md transition-all bg-white/95 text-slate-700 border border-slate-200';
+  });
+
+  // Update Bottom 4-Day Dock
+  const plan = PLANS[currentPlan];
+  document.getElementById('dock-plan-title').textContent = plan.title;
+  const badgeEl = document.getElementById('dock-plan-badge');
+  badgeEl.textContent = plan.badge;
+  badgeEl.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${plan.badgeClass}`;
+
+  const dockDays = document.getElementById('dock-days');
+  dockDays.innerHTML = plan.days.map((d, idx) => {
+    const label = d.actionType === 'ski' ? PLACES[currentSki].short : d.label;
+    const accent = d.actionType === 'ski' ? 'border-orange-200 bg-orange-50/70' : 'border-slate-200 bg-slate-50';
+    return `
+      <button type="button" data-day-idx="${idx}" class="day-chip text-left p-2 rounded-xl border ${accent} active:scale-95 transition">
+        <div class="text-[10px] font-bold ${d.actionType === 'ski' ? 'text-orange-700' : 'text-blue-700'}">${d.day}</div>
+        <div class="text-[11.5px] font-bold text-slate-900 truncate mt-0.5">${label}</div>
+      </button>
+    `;
+  }).join('');
+
+  dockDays.querySelectorAll('.day-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d = plan.days[Number(btn.dataset.dayIdx)];
+      if (d.actionType === 'ski') {
+        openRouteSheet(getActiveSkiRouteId());
+      } else if (d.actionType === 'route') {
+        openRouteSheet(d.target);
+      } else {
+        openPlaceSheet(d.target);
+      }
+    });
+  });
+}
+
+// =========================================================================
+// BOTTOM SHEET RENDERERS (ROUTE SHEET & PLACE SHEET)
+// =========================================================================
+
+const sheetEl = document.getElementById('bottom-sheet');
+const dockEl = document.getElementById('day-dock');
+const sheetHeader = document.getElementById('sheet-header');
+const sheetBody = document.getElementById('sheet-body');
+
+function openSheet() {
+  sheetEl.classList.add('open');
+  dockEl.style.opacity = '0';
+  dockEl.style.pointerEvents = 'none';
+}
+
+function closeSheet() {
+  selectedEntity = null;
+  sheetEl.classList.remove('open');
+  dockEl.style.opacity = '1';
+  dockEl.style.pointerEvents = 'auto';
+  updateMapVisibility(false);
+}
+
+function openRouteSheet(routeId) {
+  const route = ROUTES[routeId];
+  if (!route) return;
+  selectedEntity = { type: 'route', id: routeId };
+  updateMapVisibility(false);
+
+  // Pan map slightly upward so route stays visible above the bottom sheet
+  const pts = routeLayers[routeId].pts;
+  const mid = pts[10];
+  map.panTo([mid[0] - 0.14, mid[1]], { animate: true });
+
+  sheetHeader.innerHTML = `
+    <div class="flex items-center gap-2">
+      <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold text-white" style="background:${route.color};">${route.distance}</span>
+      <span class="text-[11px] font-semibold text-slate-500">2026–2027 冬季实测交通</span>
+    </div>
+    <h2 class="text-base font-extrabold text-slate-900 mt-1">${route.title}</h2>
+  `;
+
+  const modeCards = route.modes.map(m => `
+    <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[13px] font-extrabold text-slate-900">${m.mode}</span>
+        <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${m.badgeColor}">${m.badge}</span>
+      </div>
+      <div class="flex items-baseline gap-4 mt-2">
+        <div>
+          <span class="text-[10px] text-slate-500 block">单程耗时</span>
+          <span class="text-sm font-extrabold text-slate-900">${m.time}</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-slate-500 block">参考票价</span>
+          <span class="text-sm font-extrabold text-blue-700">${m.price}</span>
+        </div>
+      </div>
+      <p class="text-[11.5px] text-slate-600 leading-relaxed mt-2 pt-2 border-t border-slate-200/70">${m.note}</p>
+    </div>
+  `).join('');
+
+  const destPlace = PLACES[route.to];
+  sheetBody.innerHTML = `
+    ${modeCards}
+    <button type="button" id="btn-jump-place" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
+      <span>查看「${destPlace.name}」著名景点与日剧同款</span>
+      <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+    </button>
+  `;
+
+  document.getElementById('btn-jump-place').addEventListener('click', () => {
+    openPlaceSheet(destPlace.id);
+  });
+
+  if (window.lucide) lucide.createIcons();
+  openSheet();
+}
+
+function openPlaceSheet(placeId) {
+  const place = PLACES[placeId];
+  if (!place) return;
+  selectedEntity = { type: 'place', id: placeId };
+  updateMapVisibility(false);
+
+  map.panTo([place.coords[0] - 0.14, place.coords[1]], { animate: true });
+
+  const tagsHtml = place.tags.map(t =>
+    `<span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${t}</span>`
+  ).join('');
+
+  sheetHeader.innerHTML = `
+    <div class="flex items-center gap-1.5 flex-wrap">${tagsHtml}</div>
+    <h2 class="text-base font-extrabold text-slate-900 mt-1 flex items-center gap-1.5">
+      <span class="inline-flex w-5 h-5 rounded-full items-center justify-center text-[11px] text-white" style="background:${place.color};">${place.icon}</span>
+      ${place.name}
+    </h2>
+    <p class="text-[11.5px] text-slate-500 mt-0.5">${place.subtitle}</p>
+  `;
+
+  let html = '';
+
+  if (place.dramas.length > 0) {
+    html += `
+      <div>
+        <div class="flex items-center gap-1.5 text-xs font-extrabold text-rose-600 mb-2">
+          <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i>
+          <span>日剧 / 动漫同款打卡地</span>
+        </div>
+        <div class="space-y-2">
+          ${place.dramas.map(d => `
+            <div class="rounded-xl bg-rose-50/75 border border-rose-100 p-2.5">
+              <div class="text-[12.5px] font-bold text-rose-950">${d.title}</div>
+              <div class="text-[11.5px] text-rose-800/90 mt-0.5">${d.desc}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  html += `
+    <div>
+      <div class="flex items-center gap-1.5 text-xs font-extrabold text-slate-800 mb-2">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-blue-600"></i>
+        <span>必去景点</span>
+      </div>
+      <div class="space-y-2">
+        ${place.sights.map(s => `
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-2.5">
+            <div class="text-[12.5px] font-bold text-slate-900">${s.name}</div>
+            <div class="text-[11.5px] text-slate-600 mt-0.5">${s.desc}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  const route = ROUTES[place.primaryRoute];
+  if (route) {
+    html += `
+      <button type="button" id="btn-jump-route" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
+        <span>查看「${route.title}」交通与票价</span>
+        <i data-lucide="train-front" class="w-3.5 h-3.5"></i>
+      </button>
+    `;
+  }
+
+  sheetBody.innerHTML = html;
+
+  const jumpRouteBtn = document.getElementById('btn-jump-route');
+  if (jumpRouteBtn && route) {
+    jumpRouteBtn.addEventListener('click', () => {
+      openRouteSheet(route.id);
+    });
+  }
+
+  if (window.lucide) lucide.createIcons();
+  openSheet();
+}
+
+// =========================================================================
+// EVENT LISTENERS
+// =========================================================================
+
+document.querySelectorAll('.plan-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentPlan = btn.dataset.plan;
+    closeSheet();
+    renderPlanUI();
+    updateMapVisibility(true);
+  });
+});
+
+document.querySelectorAll('.ski-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentSki = btn.dataset.ski;
+    renderPlanUI();
+    updateMapVisibility(true);
+    openRouteSheet(getActiveSkiRouteId());
+  });
+});
+
+document.getElementById('btn-close-sheet').addEventListener('click', closeSheet);
+document.getElementById('btn-fit').addEventListener('click', () => {
+  closeSheet();
+  fitActiveBounds();
+});
+document.getElementById('btn-zoom-in').addEventListener('click', () => map.zoomIn());
+document.getElementById('btn-zoom-out').addEventListener('click', () => map.zoomOut());
+
+// Initial Render
+renderPlanUI();
+updateMapVisibility(true);
+if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>
