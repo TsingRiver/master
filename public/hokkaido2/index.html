@@ -245,6 +245,33 @@ body.d4only{overflow:auto;display:block;padding:0;background:#edf3f8;height:auto
 .d4-gallery button{position:relative;overflow:hidden;border-radius:10px;border:0;background:#d7e6f2;padding:0}
 .d4-gallery img{display:block;height:88px;width:100%;object-fit:cover}
 .d4-gallery span{position:absolute;left:0;bottom:0;width:100%;color:white;background:linear-gradient(transparent,#071b34cc);font-size:11px;text-align:left;font-weight:650;padding:16px 8px 6px}
+#sheet-tabs.guideTabs,.compactNav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:3px;gap:2px;background:#eaf0f6;border-radius:12px;margin-top:6px}
+#sheet-tabs.guideTabs button,.compactNav button{font:700 12px/1.4 system-ui,sans-serif;white-space:nowrap;border:0;background:none;border-radius:9px;color:#37546a;padding:9px 0}
+#sheet-tabs.guideTabs button[aria-pressed=true],.compactNav button[aria-pressed=true]{background:#113557;color:white}
+#dock-days{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#dock-days .day-chip{text-align:center;padding:7px 0;white-space:nowrap}
+#dock-days .day-chip div{font-size:11px}
+#dock-days .day-chip div:first-child{font-weight:750;letter-spacing:.01em}
+#dock-days .day-chip:last-child{background:#113557;border-color:#113557}
+#dock-days .day-chip:last-child div{color:white}
+.d4.fly11,.d4.money{padding-top:10px}
+.d4 .pickrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 5px}
+.d4 .pickrow button{border:1px solid #c9d5e2;border-radius:13px;padding:11px 5px 10px;background:white;color:#305371;text-align:center}
+.d4 .pickrow strong,.d4 .pickrow span,.d4 .pickrow b{display:block}
+.d4 .pickrow strong{font-size:14px}
+.d4 .pickrow span{font-size:12px}
+.d4 .pickrow b{font:700 clamp(14px,4.1vw,17px)/1.85 Arial}
+.d4 .pickrow button[aria-pressed=true]{color:#075f56;background:#e2f6f0;border-color:#058372;box-shadow:inset 0 0 0 1px #058372}
+.d4 .pickrow button[aria-pressed=true] strong:before{content:"✓  "}
+.d4 .tripNote{font-size:12px;color:#096557;text-align:center;font-weight:600}
+.d4 .compactNav{grid-template-columns:repeat(3,1fr);margin:0 0 8px;background:#dee8f1}
+.d4.money .intro h3{font-size:20px;font-variant-numeric:tabular-nums}
+.d4.money .intro small{font-size:12px}
+.d4.money td{vertical-align:top}.d4.money td:not(:first-child){white-space:nowrap}
+.d4.money .totalrow{font-weight:700;color:#065e59}
+.d4 button.d4-jump{font-size:12px;font-weight:700}
+#standalone>.compactNav{grid-template-columns:repeat(3,1fr)}
+@media(max-width:358px){#dock-days .day-chip div,#sheet-tabs.guideTabs button{font-size:10px}.d4.money table{font-size:11px}}
 </style>
 </head>
 <body>
@@ -356,8 +383,8 @@ body.d4only{overflow:auto;display:block;padding:0;background:#edf3f8;height:auto
   </div>
 </div>
 
-<template id="day-route"><div class="d4"><div class="jump"><button type="button" class="on" data-to="hotel">出发</button><button type="button" class="" data-to="walk">逛店</button><button type="button" class="" data-to="mt">缆车</button><button type="button" class="" data-to="canal">运河</button><button type="button" class="" data-to="night">薄野</button><button type="button" data-to="airport">返程</button><button type="button" class="" data-to="cost">预算</button></div>
-<div class="intro"><small>01 / 10　周日　·　日本当地时间</small><h3>Hotel101 → 小樽 → 札幌东横 INN</h3><p>14:10 离开餐厅去本局前，先拍天狗山蓝调，下山再看运河。点「薄野」重排夜游，点「返程」看酒店门前的机场巴士。</p>
+<template id="day-route"><div class="d4"><div class="jump"><button type="button" class="on" data-to="hotel">出发</button><button type="button" class="" data-to="walk">逛店</button><button type="button" class="" data-to="mt">缆车</button><button type="button" class="" data-to="canal">运河</button><button type="button" class="" data-to="night">薄野</button></div>
+<div class="intro"><small>01 / 10　周日　·　日本当地时间</small><h3>Hotel101 → 小樽 → 札幌东横 INN</h3><p>14:10 离开餐厅去本局前，先拍天狗山蓝调，下山再看运河。点「薄野」重排夜游，点「1/11」比较两条机场路线。</p>
 <div><span><b id="d4Ride">08:28 公交</b>去俱知安</span><span><b>16:36</b>下行目标</span><span><b id="trainBrief">18:30 → 19:07</b>小樽 → 札幌</span></div></div><section id="hotel"><h2><i>01</i>Hotel101 → 俱知安 → 小樽</h2>
 <p><b id="d4RideTip"></b> 两人各一箱。酒店地址为倶知安町ニセコひらふ4条1丁目4-4。12:00 是最晚退房时间，可以提前离开。</p><div class="links"><button class="d4-jump" type="button" data-local="hotel">地图看酒店与俱知安站 ↗</button></div>
 <aside><b>1 月 9 日晚先做三件事</b><br>归还租来的雪具，整理好行李。向前台确认去 Midtown 站的雪天步道和往俱知安站的站牌。若不想拖箱走雪地，当晚就确认次日 08:20 的出租车和总价。</aside>
@@ -410,7 +437,7 @@ body.d4only{overflow:auto;display:block;padding:0;background:#edf3f8;height:auto
 <p>填报到店 19:00–20:00。大雪或列车晚点，预计超过 20:00 请提前联系 <a href="tel:+81112071045">011-207-1045</a>，告知新到店时间。下方时间表不会修改酒店订单。</p>
 <div class="jp" lang="ja">本日宿泊予定です。列車の遅れで到着が20時を過ぎそうです。予約を残していただけますか？</div>
 <p>按个人订单条款，日本时间 1/10 中午 12:00 前可免费取消（北京时间 11:00 前）。此后取消或未入住收取全额住宿费。</p></details>
-<p>先看汤咖喱能否赶上。调整列车、晚点或放箱耗时，下面的路线、晚饭和预算会同时更新。</p>
+<p>先看汤咖喱能否赶上。调整列车、晚点或放箱耗时，夜游路线和「交通费」里的晚餐预算会一起更新。</p>
 <div class="d4-inputs">
 <label>从小樽回札幌
 <select id="train"><option value="1147">18:30 → 19:07　快速 Airport 166</option><option value="1164">18:36 → 19:24　普通车</option><option value="1136">18:08 → 18:56　普通车 · 缩短运河</option></select></label>
@@ -424,57 +451,156 @@ body.d4only{overflow:auto;display:block;padding:0;background:#edf3f8;height:auto
 <p><a href="https://www.samurai-curry.com/shop_susukino/">SAMURAI. COCONO SUSUKINO 店</a> · 三楼，11:00–23:00，<a href="https://cocono-susukino.jp/shopnews/detail/368?tenant_cd=003309">22:00 截止点餐</a>。电话 <a href="tel:+81115966980">011-596-6980</a>。不晚于 21:30 到店更从容。</p>
 <p><a href="https://www.tv-tower.co.jp/lightup.html">电视塔亮灯日历</a> · 计划只在大通公园外拍，免费。常规 24:00 熄灯，展望台 21:50 停止入场，22:00 关闭。以当日公告为准。薄野 NIKKA 没查到固定熄灯时间，优先在人行道拍，露台开放时再上楼。</p>
 <p><a href="https://yoru-parfait-gaku.com/parfait/shop-info/">夜巴菲 Parfaiteria PaL</a> · 南 4 西 2 大楼 6F。1/11 是日本成人节，1/10 按节前夜常规为 18:00–次日 02:00，最后点单 01:30。建议仍在 22:00 前后抵达，排队久可缩短停留。<a href="https://tabelog.com/hokkaido/A0101/A010103/1049420/dtlmenu/">12 月菜单</a>单杯约 2,080–3,280 日元，1 月按当季菜单。</p></details>
-<button type="button" class="d4-jump" data-to="airport">次日 11:29 · 从酒店门前去机场 →</button>
+<button type="button" class="d4-jump" data-dayopen="airport">查看 1/11 返程 · 巴士或地铁转 JR →</button>
 </section>
-<section id="airport"><h2><i>06</i>1/11 周一 · 从东横 INN 去新千岁</h2><div data-return-card></div></section>
-<section id="cost"><h2><i>07</i>两人预算 · 1/10 出发至 1/11 到机场</h2>
-<table><tr><th>基础路线</th><th>单人</th><th>两人</th></tr>
-<tr><td>酒店附近 → 俱知安</td><td>400</td><td>800</td></tr>
-<tr><td>俱知安 → 小樽</td><td>1,380</td><td>2,760</td></tr>
-<tr><td>小樽 → 南小樽</td><td>210</td><td>420</td></tr>
-<tr><td>9 路往返</td><td>480</td><td>960</td></tr>
-<tr><td>天狗山往返缆车</td><td>2,000</td><td>4,000</td></tr>
-<tr><td>小樽 → 札幌</td><td>800</td><td>1,600</td></tr>
-<tr><td>札幌站 → 薄野站</td><td>210</td><td>420</td></tr>
-<tr><th>1/10 交通和缆车</th><th>5,480</th><th>10,960</th></tr></table>
-<p>默认含两个大柜、两杯拿铁、两份「梅」、札幌晚餐和两杯夜巴菲。下方均为两人总额，100 日元按 4.15 元人民币估算。住宿税已计入东横房费。</p>
+<footer><b>出行前查班次与运行状态</b>
+<div class="links"><a href="https://travel.yahoo.co.jp/00082885/access/">酒店接驳及早餐</a><a href="https://www.town.kutchan.hokkaido.jp/file/contents/254/78829/1203bus_guide2026winter.pdf#page=2">俱知安冬季巴士</a><a href="https://www.niseko-kokusai.com/fare.html">当地打车计价</a><a href="https://www.town.niseko.lg.jp/information/11967?wovn=en">GO 冬季费用</a><a href="https://www3.jrhokkaido.co.jp/trainlocation/location.html">列车运行</a></div><div class="links"><a href="https://www.nisekobus.co.jp/timetable/">二世谷巴士</a><a href="https://www.cotaru.co/baggage">行李寄存</a><a href="https://www.chuo-bus.co.jp/feature/dia-winter2026/pdf/otaru_E.pdf">9 路冬季时刻</a><a href="https://tenguyama.ckk.chuo-bus.co.jp/">天狗山实况</a><a href="https://cs.gurutto.hokkaido-maas.jp/tabs/home/merchandises">巴士缆车套票</a><a href="https://otaru.gr.jp/tourist/aonounga11-1-20271-31">运河灯饰</a><a href="https://www.jrhokkaido.co.jp/">JR 北海道</a></div>
+<p class="web">当天确认缆车运行后，可选「小樽発着」电子套票 2,450 日元，含市内巴士一日券和往返缆车。上山前仍要到窗口换票。点击带下划线的名称打开导航或官网。</p>
+<p>2026 年 12 月核对 · 2027 年 1 月 10 日周日行程。发车、票价和开店时间可能调整。步行、排队、出租车均为估算。</p></footer></div></template><template id="day-air"><div class="d4 fly11">
+<div class="intro"><small>01 / 11　周一 · 成人节　｜　日本时间</small><h3>东横 INN 札幌薄野交叉点 → 新千岁</h3><p>15:35 飞成田 · 乐桃 MM578 · 国内线<br>08:15 早餐（09:00 结束），10:00 前退房。先问前台能否寄存行李，无法寄存就直接带箱出发。</p></div>
+<div class="pickrow" role="group" aria-label="选择到机场的交通，费用同步计算">
+<button type="button" data-trip="3000"><strong>直达巴士</strong><b>11:29 → 12:37</b><span>酒店门前 · 约 68 分</span><span>¥1,500 / 人</span></button>
+<button type="button" data-trip="2880"><strong>地铁 ＋ JR</strong><b>10:55 → 12:06</b><span>酒店出发 · 约 71 分</span><span>¥1,440 / 人</span></button>
+</div>
+<p class="tripNote" aria-live="polite"></p>
+<section data-way="3000"><h2><i>A</i>薄野站牌直达国内线</h2>
+<article><time>11:05</time><div><strong>回前台拿箱子</strong><p>11:15 到酒店门前「すすきの（南4西3）」排队，认准「新千歳空港行き」。南 3 条是进城下车点。</p></div></article>
+<article><time>11:29</time><div><strong>上车，行李放车底</strong><p>无需预约，满座需等车。可提前搭 11:09 或 11:19，下一班参考 11:39。现金下车付，感应信用卡上、下车各刷一次。不能刷 Suica。</p></div></article>
+<article><time>12:37</time><div><strong>预计到国内线 1F</strong><p>从 1F 上 2F 北侧。雪天路程可能超过 68 分钟，若公路拥堵且 JR 正常，退房时就改走铁路。</p></div></article>
+<div class="links"><a href="https://www.google.com/maps/d/viewer?ll=43.05589820000003,141.3538841&amp;mid=1A36RZnEZK58FqHFG9D0NH1ngWiINWlk&amp;z=19">站牌地图 ↗</a><a href="https://www.hokto.co.jp/en/airport-liner-bus/susukino/">北都交通时刻 ↗</a></div>
+</section>
+<section data-way="2880"><h2><i>B</i>薄野 → 札幌 → 新千岁机场</h2>
+<article><time>10:55</time><div><strong>带好行李，从酒店走到薄野站</strong><p>建议 10:45 先取箱。找绿色南北线「すすきの N08」，预留 5–10 分钟进站、乘电梯和等车。别走到东丰线的丰水薄野站。</p></div></article>
+<article><time>11:05</time><div><strong>往麻生方向坐 2 站 · ¥210</strong><p>预计乘车约 4 分钟，经大通，在「さっぽろ N06」下车。可刷交通 IC 卡，或在售票机买单程票。</p></div></article>
+<article><time>11:10</time><div><strong>出地铁闸机，跟着 JR 札幌駅 指示走</strong><p>带箱预留 15–20 分钟换乘。JR 单独进闸，刷交通 IC 卡或买到「新千歳空港」的普通车票。看屏幕确认站台，坐自由席，避开指定席 uシート。</p></div></article>
+<article><time>11:30</time><div><strong>JR 特别快速 Airport 70 号 · ¥1,230</strong><p>参考车程 36 分钟，坐到终点。错过可看 11:33 区间快速 72 号，约 12:17 到。若已提前到站，直接搭下一班开往新千岁的 Airport。</p></div></article>
+<article><time>12:06</time><div><strong>新千歳空港站 B1 → 国内线 2F</strong><p>不要在南千岁下车。出闸后找「国内線」电梯，上 2F 北侧。两人地铁 ¥420 ＋ JR ¥2,460。</p></div></article>
+<div class="links"><a href="https://www.google.com/maps/dir/?api=1&amp;origin=東横INN札幌すすきの交差点&amp;destination=すすきの駅+南北線&amp;travelmode=walking">步行至薄野站 ↗</a><a href="https://www.jrhokkaido.co.jp/airport/">JR 机场时刻 ↗</a><a href="https://www3.jrhokkaido.co.jp/trainlocation/location.html">列车运行 ↗</a></div>
+</section>
+<p>按常规班次规划，地铁时间含步行和候车估算。出门前核对节假日时刻与雪天停运公告。</p>
+<section><h2>到机场后 · 北海道 → 成田 → 杭州</h2>
+<article><time>13:35</time><div><strong>乐桃 App 开始值机</strong><p>先确认 2F 北侧柜台和 A 安检口，再吃饭、买伴手礼。</p></div></article>
+<article><time>14:05</time><div><strong>机场自助值机、托运</strong><p>争取 14:30 排安检，15:05 截止值机与托运，15:10 前通过 A 安检。<a href="https://www.flypeach.com/lm/ai/airports/airportguide_domestic/cts">Peach 柜台地图 ↗</a></p></div></article>
+<article><time>15:35</time><div><strong>MM578 起飞 · 17:25 到成田 T1</strong><p>取箱，重新办理国际段值机和托运。20:10 乘国航 CA146，预计 23:20 到杭州萧山 T4。</p></div></article>
+</section></div></template>
+<template id="day-money"><div class="d4 money">
+<nav class="compactNav" aria-label="费用分类"><button type="button" data-money="all" aria-pressed="true">全程交通</button><button type="button" data-money="last" aria-pressed="false">10–11 日预算</button><button type="button" data-money="extra" aria-pressed="false">其他参考价</button></nav>
 <form id="options">
+<div data-account="all">
+<div class="intro"><small>1/7–1/11　北海道境内交通 · 两人合计</small><h3 id="ttMoney" aria-live="polite"></h3><p id="ttPer"></p></div>
+<section><h2>按天看车费 <i>两人 · 日元</i></h2>
+<table><tr><th>日期</th><th>路段</th><th>金额</th></tr>
+<tr><td>1/7</td><td>机场 → 札幌 → 章月</td><td>5,380</td></tr>
+<tr><td>1/8</td><td>万世阁 → 比罗夫</td><td>10,600</td></tr>
+<tr><td>1/8–9</td><td>雪场与酒店接驳</td><td id="ttLocal"></td></tr>
+<tr><td>1/10</td><td>二世谷 → 小樽 → 薄野</td><td id="ttTen"></td></tr>
+<tr><td>1/11</td><td id="ttMode"></td><td id="ttAir"></td></tr></table>
+<p>1/7 每人 JR 1,230 ＋ 河童号网约 1,460。1/8 滑雪巴士每人 5,300。雪场接驳默认免费，打车可在下方补记。</p>
+<details><summary>展开 1/10 的每一段交通费</summary>
+<table><tr><th>路段</th><th>两人合计</th></tr>
+<tr><td>Hotel101 附近 → 俱知安</td><td id="ttRide"></td></tr>
+<tr><td>俱知安 → 小樽</td><td>2,760</td></tr><tr><td>小樽 → 南小樽</td><td>420</td></tr>
+<tr><td>9 路往返 ＋ 天狗山缆车</td><td id="ttRope"></td></tr><tr><td>小樽 → 札幌</td><td>1,600</td></tr>
+<tr><td>札幌 → 薄野</td><td id="ttTown"></td></tr></table>
+<p>分开买票时，每人巴士往返 480、缆车 2,000。交通合计不含寄存、餐饮、住宿、滑雪票和机票。</p></details></section>
+<section><h2>调整交通方案</h2><p>按两人计，和 10 日出发、11 日返程同步。</p>
+<label>1/8–9 额外车费（日元）<input type="number" min="0" id="localFare" value="0" inputmode="numeric"></label>
 <label>Hotel101 出发方式<select id="ride"><option value="800">08:28 公交 · 800</option><option value="2700-3500">预约普通计价车 · 约 2,700–3,500</option><option value="3980-4780">GO 即时叫车 · 约 3,980–4,780</option></select></label>
+<label>巴士及缆车<select id="rope"><option value="4960">现场分开买 · 4,960</option><option value="4900">小樽出发套票 · 4,900</option></select></label>
+<label>札幌站 → 薄野 · 两人交通费（日元）<input id="town" type="number" min="0" inputmode="numeric" value="420"></label>
+<label>1/11 到机场 · 两人<select id="airFare"><option value="3000">酒店门前机场巴士 · 3,000</option><option value="2880">地铁 ＋ JR 自由席 · 2,880</option></select></label>
+
+</section></div>
+<div data-account="last" hidden>
+<div class="intro"><small>1/10 出发至 1/11 到机场 · 两人预算</small><h3 id="sumMini"></h3><p>已含两天选定的交通费，不要再加全程交通总额。按 100 日元 ≈ 4.15 元折算。</p></div>
+<section><h2>寄存、餐饮和住宿</h2><p>要改车费，点「全程交通」。汤咖喱随 10 日夜游方案调整，东横 INN 含住宿税。未计购物、机场餐饮和机票。</p>
 <label>行李寄存<select id="bag"><option value="1400">两个 700 日元大柜 · 1,400</option><option value="1200">两个 600 日元大柜 · 1,200</option><option value="1000">COTARU 两件常规箱 · 1,000</option><option value="0">不计算</option></select></label>
 <label>1/10 Hotel101 早餐<select id="bf"><option value="0">订单含早或自行解决 · 不另计</option><option value="7000">酒店现场购买 · 7,000</option></select></label>
 <label>Kitty 咖啡馆<select id="coffee"><option value="0">先不计</option><option value="1600" selected>两杯焦糖拿铁 · 1,600</option><option value="3000">两份咖喱饭 · 3,000</option><option value="4600">两份咖喱和两杯拿铁 · 4,600</option></select></label>
 <label>海鲜丼 吉<select id="lunch"><option value="0">先不计或在 Kitty 吃午餐</option><option value="5500" selected>两份海鲜茶泡饭「梅」 · 5,500</option><option value="6600">两份三文鱼鱼籽丼 · 6,600</option><option value="7040">两份海鲜茶泡饭「竹」 · 7,040</option><option value="8800">两份海鲜茶泡饭「松」 · 8,800</option></select></label>
-<label>巴士及缆车<select id="rope"><option value="4960">现场分开买 · 4,960</option><option value="4900">小樽出发套票 · 4,900</option></select></label>
 <label>札幌晚饭 · 随夜游路线切换<select id="dinner"><option value="auto">SOUL STORE · 鸡腿蔬菜＋羊肉 3,600</option><option value="0">不计入</option></select></label>
 <label>PaL 夜巴菲 · 按两杯预估<select id="parfait"><option value="5160">每杯 2,580 · 合计 5,160</option><option value="4160">每杯 2,080 · 合计 4,160</option><option value="6560">每杯 3,280 · 合计 6,560</option><option value="0">不计入</option></select></label>
-<label>札幌站 → 薄野 · 两人交通费（日元）<input id="town" type="number" min="0" inputmode="numeric" value="420"></label>
 <label>东横 INN · 两人一间<select id="innCost"><option value="14510">含早 ¥13,910 ＋ 住宿税 ¥600</option><option value="0">已单独记账，略去房费</option></select></label>
-<label>1/11 到机场 · 两人<select id="airFare"><option value="3000">酒店门前机场巴士 · 3,000</option><option value="2880">地铁 ＋ JR 自由席 · 2,880</option><option value="0">不计返程</option></select></label>
-<output id="sum" aria-live="polite"></output></form>
-<p>不含此前住宿、购物、机场餐饮和机票。汤咖喱、夜巴菲和打车按估价计。切换费用选项只影响此处的合计。</p></section><footer><b>出行前查班次与运行状态</b>
-<div class="links"><a href="https://travel.yahoo.co.jp/00082885/access/">酒店接驳及早餐</a><a href="https://www.town.kutchan.hokkaido.jp/file/contents/254/78829/1203bus_guide2026winter.pdf#page=2">俱知安冬季巴士</a><a href="https://www.niseko-kokusai.com/fare.html">当地打车计价</a><a href="https://www.town.niseko.lg.jp/information/11967?wovn=en">GO 冬季费用</a><a href="https://www3.jrhokkaido.co.jp/trainlocation/location.html">列车运行</a></div><div class="links"><a href="https://www.nisekobus.co.jp/timetable/">二世谷巴士</a><a href="https://www.cotaru.co/baggage">行李寄存</a><a href="https://www.chuo-bus.co.jp/feature/dia-winter2026/pdf/otaru_E.pdf">9 路冬季时刻</a><a href="https://tenguyama.ckk.chuo-bus.co.jp/">天狗山实况</a><a href="https://cs.gurutto.hokkaido-maas.jp/tabs/home/merchandises">巴士缆车套票</a><a href="https://otaru.gr.jp/tourist/aonounga11-1-20271-31">运河灯饰</a><a href="https://www.jrhokkaido.co.jp/">JR 北海道</a></div>
-<p class="web">当天确认缆车运行后，可选「小樽発着」电子套票 2,450 日元，含市内巴士一日券和往返缆车。上山前仍要到窗口换票。点击带下划线的名称打开导航或官网。</p>
-<p>2026 年 12 月核对 · 2027 年 1 月 10 日周日行程。发车、票价和开店时间可能调整。步行、排队、出租车均为估算。</p></footer></div></template><div id="standalone"></div>
+
+<output id="sum" aria-live="polite"></output></section></div>
+</form>
+<div data-account="extra" hidden><section><h2>住宿、私汤和滑雪</h2><p>以下是单项参考价，均未计入全程交通费。</p>
+<table><tr><th>项目</th><th>日元</th></tr><tr><td>章月私汤 · 提前约 50 分钟</td><td>3,300 / 间</td></tr><tr><td>Good Sports 全套 · 1 / 2 天</td><td>12,375 / 19,125</td></tr>
+<tr><td>比罗夫 H/H · 12 点票</td><td>7,500</td></tr><tr><td>H/H · 1 / 2 日票</td><td>11,800 / 23,200</td></tr><tr><td>首张雪票 IC 卡</td><td>500</td></tr><tr><td>薄野东横 INN · 两人含早含税</td><td>14,510 / 间</td></tr></table>
+<p>雪具和雪票按人计。东横 INN 房费已在「10–11 日预算」默认计入。</p></section></div>
+</div></template>
+<div id="standalone"></div>
 <script>
 const dayChoices={};
 function dayClock(n){return [Math.floor(n/60)%24,n%60].map(t=>String(t).padStart(2,'0')).join(':')}
 const innName='東横INN札幌すすきの交差点';
-const returnCard=`
-<div class="airport-card">
- <div class="kicker"><span>1/11　酒店门前上车</span><span>成人节 · 日本时间</span></div>
- <h3>11:29 薄野 → 约 12:37 新千岁</h3>
- <p>不换车，正常路况约 68 分钟。¥1,500／人，两人 ¥3,000。先查路况和列车，遇大雪优先提前出发。</p>
- <div class="links"><a target="_blank" rel="noopener" href="https://www.google.com/maps/d/viewer?ll=43.05589820000003,141.3538841&amp;mid=1A36RZnEZK58FqHFG9D0NH1ngWiINWlk&amp;z=19">上车点地图 ↗</a><a target="_blank" rel="noopener" href="https://www.hokto.co.jp/en/airport-liner-bus/susukino/">巴士时刻 ↗</a><a target="_blank" rel="noopener" href="https://www3.jrhokkaido.co.jp/trainlocation/location.html">JR 运行 ↗</a></div>
- <article><time>08:15</time><div><strong>先吃早餐，再收行李</strong><p>酒店免费自助 06:30–09:00。10:00 前退房。前台同意暂存再去狸小路，不能寄存就带箱早走。</p></div></article>
- <article><time>11:05</time><div><strong>取箱，11:15 到酒店门前排队</strong><p>认准「すすきの（南4西3）」新千歳空港行き。南3条是从机场进城的下车点。无需预约，满座等下一班。</p></div></article>
- <article><time>11:29</time><div><strong>大箱放车底 · 国内线航站楼下车</strong><p>11:09、11:19 可提前走，错过可坐 11:39。现金下车付，感应信用卡上下车各刷一次，不能刷 Suica。不要在南千岁站下车。</p></div></article>
- <details><summary>大雪、堵车或停运时怎么走</summary>
- <p>10:00 退房时查运营公告。路况差且 JR 正常，带箱从薄野站坐南北线往麻生方向，2 站到札幌（¥210），转 JR 快速 Airport 到新千岁机场 B1（自由席 ¥1,230）。含步行换乘约 55–75 分钟，两人 ¥2,880。若公路正常而 JR 停运，可早搭 10:30 巴士，约 11:32 抵达。以当天运行为准。</p></details>
- <article><time>12:37</time><div><strong>预计到达 · 国内线 1F → 2F 北侧</strong><p>先确认 Peach 柜台和 A 安检口，再吃饭、买伴手礼。App 13:35 起可值机。</p></div></article>
- <article><time>14:05</time><div><strong>乐桃 MM578 · 自助值机和托运开始</strong><p>发登机牌、打印行李条、交箱。争取 14:30 排安检。15:05 截止值机和托运，15:10 前须已通过 A 安检口。</p></div></article>
- <article><time>15:35</time><div><strong>飞往成田 T1 · 预计 17:25 到达</strong><p>取行李，重新办理国航 CA146 值机及托运，20:10 继续飞杭州。</p></div></article>
- <a href="https://www.flypeach.com/lm/ai/airports/airportguide_domestic/cts" rel="noopener" target="_blank">乐桃柜台与 A 安检口地图 ↗</a>
-</div>`;
+function cleanPage(container){
+ const area=container.id==='sheet-body'?container:window;
+ if(area.dayFollow){area.removeEventListener('scroll',area.dayFollow);area.dayFollow=null}
+ if(area===window)window.scrollTo(0,0);else area.scrollTop=0;
+}
+function syncMarkers(){
+ const mark=(id,str)=>{const a=document.querySelector('[data-route-pill="'+id+'"]');if(a)a.textContent=str};
+ mark('niseko-otaru',(dayChoices.ride||'800')==='800'?'08:28 + JR ¥1,780':'08:20 打车 + JR');
+ mark('cts-sapporo',dayChoices.airFare==='2880'?'地铁＋JR ¥1,440':'11:29 巴士 ¥1,500');
+}
+function bindAir(container){
+ const root=container.querySelector('.fly11');
+ root.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
+ const show=(choice,save)=>{
+  if(save){dayChoices.airFare=choice;syncMarkers()}
+  root.querySelectorAll('[data-trip]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.trip===choice));
+  root.querySelectorAll('[data-way]').forEach(el=>el.hidden=el.dataset.way!==choice);
+  root.querySelector('.tripNote').textContent=(choice==='2880'?'换乘 1 次 · 两人 ¥2,880':'全程不换车 · 两人 ¥3,000')+'　｜　切换路线同步交通费';
+ };
+ root.querySelectorAll('[data-trip]').forEach(btn=>btn.onclick=()=>show(btn.dataset.trip,true));
+ show(dayChoices.airFare==='2880'?'2880':'3000',false);
+}
+function bindMoney(container){
+ const root=container.querySelector('.money'), get=id=>root.querySelector('#'+id);
+ const fields=[...root.querySelectorAll('input,select')];
+ fields.forEach(el=>{if(el.id in dayChoices)el.value=dayChoices[el.id]});
+ const dinner=dayChoices.meal||'3600';
+ get('dinner').options[0].textContent=dinner==='3600'?'SOUL STORE · 鸡腿蔬菜＋羊肉 3,600':'SAMURAI. · 两人预留 4,000';
+ const num=(n)=>n.toLocaleString('en-US');
+ const range=(a,b=a)=>num(a)+(a===b?'':'–'+num(b));
+ function update(){
+  fields.forEach(f=>dayChoices[f.id]=f.value);
+  const amount=k=>Math.max(0,Math.floor(Number(get(k).value)||0));
+  const cab=get('ride').value.split('-').map(Number),lo=cab[0],hi=cab.at(-1);
+  const town=amount('town'),rope=amount('rope'),local=amount('localFare'),air=amount('airFare');
+  const d=4780+town+rope,base=15980+local+d+air;
+  get('ttMoney').textContent='¥'+range(base+lo,base+hi)+' · 约 '+range(Math.round((base+lo)*.0415),Math.round((base+hi)*.0415))+' 元';
+  get('ttPer').textContent='人均约 ¥'+range(Math.round((base+lo)/2),Math.round((base+hi)/2))+'　·　含天狗山缆车';
+  get('ttLocal').textContent=num(local);
+  get('ttTen').textContent=range(d+lo,d+hi);
+  get('ttAir').textContent=num(air);
+  get('ttMode').textContent=air===2880?'地铁＋JR 自由席':'机场直达巴士';
+  get('ttRide').textContent=range(lo,hi);
+  get('ttRope').textContent=num(rope);
+  get('ttTown').textContent=num(town);
+  const numbers=fields.filter(el=>el.id!=='localFare').map(el=>el.type==='number'?String(amount(el.id)):el.value==='auto'?dinner:el.value);
+  get('sum').textContent=dayTotal(numbers);
+  get('sumMini').textContent=get('sum').textContent;
+  syncMarkers();
+ }
+ fields.forEach(el=>el.addEventListener(el.type==='number'?'input':'change',update));
+ root.querySelector('form').onsubmit=e=>e.preventDefault();
+ root.querySelectorAll('[data-money]').forEach(btn=>btn.onclick=()=>{
+  root.querySelectorAll('[data-money]').forEach(b=>b.setAttribute('aria-pressed',b===btn));
+  root.querySelectorAll('[data-account]').forEach(section=>section.hidden=section.dataset.account!==btn.dataset.money);
+  cleanPage(container);
+ });
+ update();
+}
+function loadPart(container,tab){
+ cleanPage(container);
+ container.innerHTML=document.getElementById(({day4:'day-route',day5:'day-air',cost:'day-money'})[tab]).innerHTML;
+ if(tab==='day4')dayBuild(container);
+ if(tab==='day5')bindAir(container);
+ if(tab==='cost')bindMoney(container);
+}
+
 function nightPlan(arrival,delay,drop,leg,manual,queue=25){
  const arrive=arrival+delay, ready=arrive+drop, atInn=ready-10;
  const target=ready+leg, soul=!manual&&target<=1190, first=soul?target:ready+7;
@@ -518,7 +644,7 @@ function dayJump(id,scope=document){
 }
 function dayBuild(container){
  const root=container.querySelector('.d4'),get=id=>root.querySelector('#'+id);
- get('airport').querySelector('[data-return-card]').innerHTML=returnCard;
+ const ride=dayChoices.ride||'800';
  const fields=[...root.querySelectorAll('input,select')];
  fields.forEach(el=>{if(el.id in dayChoices)el[el.type==='checkbox'?'checked':'value']=dayChoices[el.id]});
  function update(){
@@ -537,7 +663,7 @@ function dayBuild(container){
   const routeMarker=document.querySelector('[data-route-pill="otaru-sapporo"]');
   if(routeMarker)routeMarker.textContent=dep+' JR ¥800';
   const firstMarker=document.querySelector('[data-route-pill="niseko-otaru"]');
-  if(firstMarker)firstMarker.textContent=get('ride').value==='800'?'08:28 + JR ¥1,780':'08:20 打车 + JR';
+  if(firstMarker)firstMarker.textContent=ride==='800'?'08:28 + JR ¥1,780':'08:20 打车 + JR';
   const path=p.walk;
   const href='https://www.google.com/maps/dir/?api=1&travelmode=walking&origin='+encodeURIComponent(path[0])+'&destination='+encodeURIComponent(path[path.length-1])+'&waypoints='+encodeURIComponent(path.slice(1,-1).join('|'));
   get('tripStats').innerHTML=[[p.arrive,'抵札幌站'],[p.atInn,'预计到店'],[p.back,'预计回房']].map(([at,t])=>'<span><b>'+dayClock(at)+'</b>'+t+'</span>').join('');
@@ -546,13 +672,11 @@ function dayBuild(container){
   get('evening').innerHTML='<div class="result">'+p.kind+'<small>'+p.reason+'</small></div><div class="walklink"><button type="button" data-local="sapporo">看夜游环线</button><a href="'+href+'" target="_blank" rel="noopener noreferrer">Google 步行导航 ↗</a></div><p class="summary-note">'+(p.soul?'约 3 公里 · 纯步行约 45–60 分钟':'薄野出发 · 纯步行约 35–45 分钟')+' · 含吃逛约 '+Math.floor((p.back-p.ready)/60)+' 小时 '+(p.back-p.ready)%60+' 分</p>'+p.rows.map(([at,title,detail,id])=>'<article '+(id?'id="stop-'+id+'"':'')+'><time>'+dayClock(at)+'</time><div><strong>'+title+'</strong><p>'+detail+'</p></div></article>').join('');
   if(window.drawNight)window.drawNight(p);
   const dinner=p.soul?'3600':'4000';
-  get('dinner').options[0].textContent=p.soul?'SOUL STORE · 鸡腿蔬菜＋羊肉 3,600':'SAMURAI. · 两人预留 4,000';
-  get('d4Ride').textContent=get('ride').value==='800'?'08:28 公交':'08:20 打车';
-  get('d4RideTip').textContent=get('ride').value==='800'?'主线坐公交，08:00 从 Hotel101 大堂出发。':'已按打车计费。07:05 起床，07:55 退房，08:10 大堂等，目标 08:20 上车，08:35–08:40 到站。GO 只能现叫。';
-  root.querySelectorAll('[data-bus]').forEach(x=>x.hidden=get('ride').value!=='800');
-  const numbers=Array.from(root.querySelectorAll('#options select'),s=>s.value==='auto'?dinner:s.value);
-  numbers.push(String(Math.max(0,Math.floor(Number(get('town').value)||0))));
-  get('sum').textContent=dayTotal(numbers);
+  dayChoices.meal=dinner;
+  get('d4Ride').textContent=ride==='800'?'08:28 公交':'08:20 打车';
+  get('d4RideTip').textContent=ride==='800'?'主线坐公交，08:00 从 Hotel101 大堂出发。':'已按打车计费。07:05 起床，07:55 退房，08:10 大堂等，目标 08:20 上车，08:35–08:40 到站。GO 只能现叫。';
+  root.querySelectorAll('[data-bus]').forEach(x=>x.hidden=ride!=='800');
+
   fields.forEach(el=>dayChoices[el.id]=el.type==='checkbox'?el.checked:el.value);
  }
  fields.forEach(el=>el.addEventListener(el.type==='number'?'input':'change',update));
@@ -569,7 +693,7 @@ function dayBuild(container){
  scroller.dayFollow=follow;
  scroller.addEventListener('scroll',follow,{passive:true});
  root.querySelectorAll('a[href^="http"]').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
- get('options').addEventListener('submit',e=>e.preventDefault());
+
  update();
 }
 
@@ -577,8 +701,13 @@ function openPlainDay(){
  const host=document.getElementById('standalone');
  if(host.childNodes.length)return;
  document.body.classList.add('d4only');
- host.innerHTML='<p style="font:13px/1.5 sans-serif;color:#264666;padding:10px">未加载在线地图组件，先显示 1 月 10–11 日行程。连接网络后刷新，可查看原有各天地图。</p>'+document.getElementById('day-route').innerHTML;
- dayBuild(host);
+ host.innerHTML='<p style="font:12px/1.5 sans-serif;color:#264666;padding:10px">在线地图未加载。以下行程与费用仍可查看。</p><nav class="compactNav"><button data-page="day4">1/10 小樽</button><button data-page="day5">1/11 返程</button><button data-page="cost">交通费</button></nav><div id="plainPage"></div>';
+ const show=tab=>{
+   host.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.page===tab));
+   loadPart(host.querySelector('#plainPage'),tab);
+ };
+ host.onclick=e=>{const b=e.target.closest('[data-page],[data-dayopen]');if(b)show(b.dataset.page||'day5')};
+ show('day4');
 }
 if(!window.L || document.documentElement.dataset.noStyles)openPlainDay();
 </script>
@@ -675,7 +804,7 @@ const PLACES = {
     color: '#2563EB',
     icon: '★',
     coords: [43.0678, 141.3505],
-    subtitle: '札幌站换南北线 → 薄野东横 INN · 次日酒店门前坐机场巴士',
+    subtitle: '札幌站换南北线 → 薄野东横 INN · 次日坐机场巴士或地铁转 JR',
     tags: ['1/10 东横 INN', '夜游环线', '1/11 新千岁'],
     gallery: [
       { src: __UP["u24_susukino_crossing.jpg"], cap: '薄野十字路口 NIKKA 招牌与雪中有轨电车' },
@@ -1717,7 +1846,7 @@ const ROUTES = {
     dashed: false,
     modes: [
       {mode:'东横 INN 门口 · 机场巴士',badge:'1/11 首选 · 不换车',badgeColor:'bg-emerald-50 text-emerald-700',time:'11:29 → 约 12:37',price:'¥1,500 / 人',note:'11:15 在薄野（南4西3）站排队。到国内线下车，去 2F 北侧找 Peach。路况不佳请提早出发。'},
-      {mode:'南北线 → JR 快速 Airport',badge:'公路拥堵时备选',badgeColor:'bg-blue-50 text-blue-700',time:'约 55–75 分钟',price:'¥210 ＋ ¥1,230',note:'先确认 JR 运行。薄野往麻生坐 2 站，札幌站换 JR 快速到机场 B1。若从机场进城，JR 到札幌仅需 ¥1,230。'},
+      {mode:'南北线 → JR 快速 Airport',badge:'1/11 换乘一次',badgeColor:'bg-blue-50 text-blue-700',time:'10:55 离店 → 11:30 札幌发车 → 12:06 到',price:'¥1,440 / 人',note:'先确认 JR 运行。薄野往麻生坐 2 站，札幌站换 JR 快速到机场 B1。若从机场进城，JR 到札幌仅需 ¥1,230。'},
       {
         mode: '出租车',
         badge: '打表计费',
@@ -1910,10 +2039,11 @@ const PLANS = {
     routes: ['cts-sapporo', 'sapporo-jozankei', 'jozankei-niseko', 'niseko-otaru', 'otaru-sapporo'],
     returnOrigin: 'sapporo',
     days: [
-      { day: '1/7 定山溪', label: '章月·接驳&私汤', actionType: 'guide', target: 'day1' },
-      { day: '1/8–9 二世古', label: '租具·烟花·新手', actionType: 'guide', target: 'day2' },
-      { day: '1/10 小樽', label: '蓝调→东横', actionType: 'guide', target: 'day4' },
-      { day: '1/11 返程', label: '11:29 巴士', actionType: 'flight_out' }
+      {day:'1/7',label:'定山溪',actionType:'guide',target:'day1'},
+      {day:'1/8–9',label:'二世谷',actionType:'guide',target:'day2'},
+      {day:'1/10',label:'小樽札幌',actionType:'guide',target:'day4'},
+      {day:'1/11',label:'机场返程',actionType:'guide',target:'day5'},
+      {day:'全程',label:'交通费',actionType:'guide',target:'cost'}
     ]
   },
   plan1: {
@@ -2210,7 +2340,7 @@ function renderPlanUI() {
     let dayColor = 'text-blue-700';
     if (d.actionType === 'ski' || d.target === 'day2') { boxClass = 'border-orange-200 bg-orange-50/75'; dayColor = 'text-orange-700'; }
     if (d.target === 'day1') { boxClass = 'border-rose-200 bg-rose-50/75'; dayColor = 'text-rose-700'; }
-    if (d.actionType === 'flight_out' || d.actionType === 'flight_in' || d.target === 'budget') { boxClass = 'border-emerald-200 bg-emerald-50/75'; dayColor = 'text-emerald-700'; }
+    if (d.actionType === 'flight_out' || d.actionType === 'flight_in' || d.target === 'day5') { boxClass = 'border-emerald-200 bg-emerald-50/75'; dayColor = 'text-emerald-700'; }
     return `
       <button type="button" data-day-idx="${idx}" class="day-chip text-left p-1.5 rounded-xl border ${boxClass} active:scale-95 transition">
         <div class="text-[9.5px] font-extrabold ${dayColor}">${d.day}</div>
@@ -2242,7 +2372,7 @@ const sheetBody = document.getElementById('sheet-body');
 const lightbox = document.getElementById('lightbox');
 
 function openSheet() {
-  if(sheetBody.dayFollow&&!sheetBody.querySelector('.d4')){sheetBody.removeEventListener('scroll',sheetBody.dayFollow);sheetBody.dayFollow=null;}
+  if(sheetBody.dayFollow&&!sheetBody.querySelector('.jump')){sheetBody.removeEventListener('scroll',sheetBody.dayFollow);sheetBody.dayFollow=null;}
   document.getElementById('local-return').hidden=true;
   sheetBody.scrollTop=0;
   sheetEl.classList.toggle('has-day',!!sheetBody.querySelector('.d4'));
@@ -2355,26 +2485,7 @@ function openFlightSheet(focusTab = 'return') {
       </a>
     `;
   } else {
-    sheetBody.innerHTML = `
-      <div class="rounded-2xl bg-slate-900 text-white p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between text-[11px] text-slate-300">
-          <span>2027-01-11（周一）· 第1程 乐桃 MM578</span>
-          <span class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 font-extrabold">国内线 A 安检</span>
-        </div>
-        <div class="flex items-center justify-between">
-          <div><div class="text-xl font-black text-amber-300">15:35</div><div class="text-[11px] text-slate-300">新千岁国内线</div></div>
-          <div class="text-center text-[10.5px] text-slate-400">1h50m<br>──────✈</div>
-          <div class="text-right"><div class="text-xl font-black">17:25</div><div class="text-[11px] text-slate-300">成田国际 T1</div></div>
-        </div>
-        <div class="rounded-xl bg-rose-500/20 border border-rose-400/40 px-2.5 py-2 text-[11px] text-rose-100 leading-relaxed">
-          乐桃 <strong>15:05 截止值机和托运</strong>，最晚 15:10 前通过 A 安检。成田中转 2 小时 45 分，取箱后重新办理国际段值机、托运。CA146 预计 23:20 到杭州萧山 T4。
-        </div>
-      </div>
-
-      ${returnCard}
-      <button type="button" class="d4-jump" data-dayopen="night">查看东横 INN 地址、电话与前一晚行程 ↗</button>
-      <button type="button" class="d4-jump" data-dayopen="cost">核对两人费用 ↗</button>
-    `;
+    loadPart(sheetBody,'day5');
   }
 
   if (window.lucide) lucide.createIcons();
@@ -2757,7 +2868,7 @@ function renderPlaceTabsAndBody(place) {
 // =========================================================================
 function dayLink(dest){
  const text={hotel:'Hotel101 退房、巴士与 JR',walk:'小樽逛店、天狗山与运河',night:'东横 INN · 换乘、夜游与到店提醒'};
- if(dest==='airport')return '<button type="button" class="d4-jump" data-dayopen="airport">1/11　东横 INN → 机场 · 上车点与班次 ↗</button>';
+ if(dest==='airport')return '<button type="button" class="d4-jump" data-dayopen="airport">1/11　东横 INN → 机场 · 直达巴士 / 地铁 ＋ JR ↗</button>';
  return '<button type="button" class="d4-jump" data-dayopen="'+dest+'">1/10　'+text[dest]+' ↗</button>';
 }
 function placeDayLink(id){return ({niseko:dayLink('hotel'),otaru:dayLink('walk'),sapporo:dayLink('night')+dayLink('airport'),cts:dayLink('airport')})[id]||''}
@@ -2765,6 +2876,7 @@ sheetBody.addEventListener('click',e=>{
  const el=e.target.closest('[data-dayopen]');
  if(!el)return;
  const dest=el.dataset.dayopen;
+ if(dest==='airport'||dest==='cost')return openMasterGuide(dest==='airport'?'day5':'cost');
  openMasterGuide('day4');
  if(dest!=='hotel')requestAnimationFrame(()=>dayJump(dest,sheetBody));
 });
@@ -2780,17 +2892,15 @@ function openMasterGuide(focusTab = 'day1') {
     <h2 class="text-base font-extrabold text-slate-900 mt-1">北海道精确衔接攻略 · 全价目 & 预约清单</h2>
   `;
 
-  if(focusTab==='day4')sheetHeader.innerHTML='<h2 class="text-base font-extrabold text-slate-900">1/10–11　小樽 · 札幌东横 INN · 返程</h2>';
-  const tabs = [
-    { id: 'day1', label: '1/7 章月' },
-    { id: 'day2', label: '1/8–9 比罗夫' },
-    { id: 'day4', label: '1/10–11 行程' },
-    { id: 'budget', label: '预约&总账' }
+  const tabs=[
+    ['day1','1/7','定山溪 · 章月'],['day2','1/8–9','二世谷 · 比罗夫'],
+    ['day4','1/10','小樽 → 札幌夜游'],['day5','1/11','薄野 → 新千岁机场'],
+    ['cost','交通费','交通费与两人预算'],['budget','预约','入境与预约清单']
   ];
-  sheetTabs.className = 'grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl mt-2.5';
-  sheetTabs.innerHTML = tabs.map(t => `
-    <button type="button" data-gtab="${t.id}" class="gtab-btn py-1.5 px-1 rounded-lg text-[10.5px] font-extrabold transition ${focusTab === t.id ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600'}">${t.label}</button>
-  `).join('');
+  const chosen=tabs.find(t=>t[0]===focusTab);
+  sheetHeader.innerHTML='<h2 class="text-base font-extrabold text-slate-900">'+(focusTab.startsWith('day')?chosen[1]+'　':'')+chosen[2]+'</h2>';
+  sheetTabs.className='guideTabs';
+  sheetTabs.innerHTML=tabs.map(([id,label])=>'<button type="button" data-gtab="'+id+'" class="gtab-btn" aria-pressed="'+(focusTab===id)+'">'+label+'</button>').join('');
 
   sheetTabs.querySelectorAll('.gtab-btn').forEach(btn => {
     btn.addEventListener('click', () => openMasterGuide(btn.dataset.gtab));
@@ -2945,8 +3055,8 @@ function openMasterGuide(focusTab = 'day1') {
         </div>
       </div>
     `;
-  } else if (focusTab === 'day4') {
-    sheetBody.innerHTML = document.getElementById('day-route').innerHTML;
+  } else if (['day4','day5','cost'].includes(focusTab)) {
+    loadPart(sheetBody,focusTab);
   } else {
     sheetBody.innerHTML = `
       <div class="rounded-2xl border-2 border-blue-300 bg-blue-50/60 p-3 space-y-1.5 text-[11.5px]">
@@ -2973,29 +3083,12 @@ function openMasterGuide(focusTab = 'day1') {
         </ol>
       </div>
 
-      <div class="rounded-2xl border border-slate-200 bg-white p-3 space-y-2 text-[11px]">
-        <div class="font-extrabold text-slate-900">💰 全行程主要费用明细表（人均参考，100 日元 ≈ 4.15 元）</div>
-        <div class="divide-y divide-slate-100">
-          <div class="py-1.5 flex justify-between gap-2"><span>1/7 机场→章月（JR + 河童号）</span><strong class="text-slate-900 shrink-0">¥2,690 (≈112元)</strong></div>
-          <div class="py-1.5 flex justify-between gap-2"><span>1/7 章月私汤 50 分钟（提前约 / 整间）</span><strong class="text-slate-900 shrink-0">¥3,300 (≈137元/间)</strong></div>
-          <div class="py-1.5 flex justify-between gap-2"><span>1/8 定山溪万世阁→比罗夫直达大巴</span><strong class="text-slate-900 shrink-0">¥5,300 (≈220元)</strong></div>
-          <div class="py-1.5 flex justify-between gap-2"><span>1/8–9 Good Sports 租全套（1天 / 2天75折）</span><strong class="text-emerald-700 shrink-0">¥12,375(513元) / ¥19,125(793元)</strong></div>
-          <div class="py-1.5 flex justify-between gap-2"><span>1/8–9 比罗夫 H/H 雪票（12点票 / 1日 / 2日）</span><strong class="text-slate-900 shrink-0">¥7,500 / ¥11,800 / ¥23,200</strong></div>
-          <div class="py-1.5 flex justify-between gap-2"><span>1/10 Midtown 巴士 + JR 至小樽</span><strong>¥400 + ¥1,380</strong></div>
-          <div class="py-1.5 flex justify-between gap-2"><span>小樽至南小樽 + 天狗山公交及缆车</span><strong>¥210 + ¥2,480</strong></div>
-          <div class="py-1.5 flex justify-between gap-2"><span>小樽 → 札幌 · 18:30 至 19:07</span><strong>¥800</strong></div>
-          <div class="py-1.5">札幌站转南北线至薄野 ¥210。1/10 公交方案含缆车 <b>¥5,480／人</b>，两人加两只大柜 ¥12,160–12,360。</div>
-          <div class="py-1.5"><b>1/10 东横 INN 札幌薄野交叉点 · 已订</b><br>两人一间禁烟双床，含早餐。房费 ¥13,910，住宿税 ¥600，合计 ¥14,510（约 602 元）。</div>
-          <div class="py-1.5">1/11 酒店门前 11:29 机场巴士 ¥1,500／人，地铁换 JR 备选 ¥1,440／人。</div>
-          <button class="d4-jump" data-dayopen="cost">计算两人合计 · 含夜游、东横 INN 和机场交通</button>
-        </div>
-        <div class="text-[10px] text-slate-500">东横 INN 已含两人住宿税，其他酒店按订单核对。二世古首张雪票 IC 卡 ¥500 另计。</div>
-      </div>
+
     `;
   }
 
   if(focusTab==='day4'){
-    dayBuild(sheetBody);
+
     const groups=[
      ['walk',[['u9_sakaimachi_kitaichi.jpg','北一硝子'],['u10_sakaimachi_snoopy.jpg','史努比小镇']]],
      ['mt',[['u5_tenguyama_1.jpg','天狗山'],['u6_tenguyama_2.jpg','蓝调缆车']]],
