@@ -1392,7 +1392,7 @@ const PLACES = {
       },
       {
         name: '定山源泉公园 & 二见吊桥雪景',
-        desc: '【营业 07:00–21:00 · 距章月步行仅3分钟】P2 蓝调足汤木亭最佳拍摄：1/7 傍晚 16:20–16:45（16:16日落、16:48全黑）；P1 雪夜浴衣效果：17:00–20:50 关园前皆可拍！1/8 清晨 07:00 开门已近天亮（07:04日出），故拍 P2 蓝调务必选 1/7 15:00 河童号。',
+        desc: '【营业 07:00–21:00 · 距章月步行仅3分钟】P1 雪夜浴衣效果：17:00–20:50 关园前皆可拍（官网欢迎穿浴衣散步，建议外披羽绒服走到机位再脱外套速拍）。',
         mapUrl: gmapsSearchUrl('Jozan Gensen Park'),
         photos: []
       }
@@ -1556,7 +1556,7 @@ const ROUTES = {
     id: 'sapporo-jozankei',
     from: 'sapporo',
     to: 'jozankei',
-    title: '札幌站 ⇄ 定山溪章月（1/7 方案① 河童号）',
+    title: '札幌站 ⇄ 定山溪章月（1/7 河童号直达）',
     distance: '约 27 km',
     pillText: '河童号 ¥1,460',
     color: '#2563EB',
@@ -1584,27 +1584,19 @@ const ROUTES = {
     id: 'cts-jozankei',
     from: 'cts',
     to: 'jozankei',
-    title: '新千岁机场 ⇄ 定山溪章月（1/7 方案② 直达大巴）',
+    title: '新千岁机场 ⇄ 定山溪章月（1/7 JR + 河童号）',
     distance: '约 65 km',
-    pillText: '直达巴士 ¥3,500',
-    color: '#E11D48',
-    dashed: true,
+    pillText: 'JR+河童号 ¥2,690',
+    color: '#2563EB',
+    dashed: false,
     modes: [
       {
-        mode: '方案① 最推荐：JR 快速 Airport + 定铁河童号（札幌站27号站台）',
-        badge: '约16:00到 · 赶得上蓝调雪景',
+        mode: 'JR 快速 Airport + 定铁河童号（札幌站27号站台）',
+        badge: '★推荐15:00发 · 约16:00到章月',
         badgeColor: 'bg-blue-50 text-blue-700',
         time: 'JR每10分一班(37m) + 推荐15:00→15:55（末班16:00→16:55）',
         price: '¥1,230 + 网约¥1,460 = ¥2,690 (≈112元)',
         note: '河童号全天11班：09:10/09:35/10:30/10:45/11:30/12:30/13:30/14:00/14:30/★15:00/16:00。错过16:00则在同站台坐普通快速7/8J（免约刷IC卡）兜底。'
-      },
-      {
-        mode: '方案② 最省力：定山溪温泉 Airport Liner 冬季直达巴士',
-        badge: '全天仅1班 · 0换乘直达章月门口',
-        badgeColor: 'bg-rose-50 text-rose-700',
-        time: '★15:15 国际楼87号（15:18国内楼20/21号）→ 17:14 章月门口',
-        price: '¥3,500 (≈145元)',
-        note: '全天仅此一班！须1/5 18:00前预约（限1件大箱、车上无厕所）。若航班延误错过可退款并立刻转方案①。'
       }
     ]
   },
@@ -1861,7 +1853,7 @@ const PLANS = {
     badge: '精确时刻·全价目',
     badgeClass: 'bg-rose-50 text-rose-700',
     places: ['cts', 'sapporo', 'jozankei', 'niseko', 'otaru'],
-    routes: ['cts-sapporo', 'sapporo-jozankei', 'cts-jozankei', 'jozankei-niseko', 'niseko-otaru', 'otaru-sapporo'],
+    routes: ['cts-sapporo', 'sapporo-jozankei', 'jozankei-niseko', 'niseko-otaru', 'otaru-sapporo'],
     returnOrigin: 'sapporo',
     days: [
       { day: '1/7 定山溪', label: '章月·接驳&私汤', actionType: 'guide', target: 'day1' },
@@ -2739,30 +2731,20 @@ function openMasterGuide(focusTab = 'day1') {
 
   if (focusTab === 'day1') {
     sheetBody.innerHTML = `
-      <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3 space-y-1.5 text-[11.5px]">
-        <div class="font-extrabold text-rose-900 flex items-center justify-between">
-          <span>🚨 核心判定：12:50 落地赶不上章月 14:00 班车！</span>
-        </div>
-        <p class="text-rose-800 leading-relaxed">章月格兰德<strong>没有新千岁机场接驳车</strong>，仅札幌站北口 <strong>14:00 唯一一班</strong>（13:45集合、OTA预订需 <strong>¥1,000/人 ≈ 41元</strong>）。春秋 9C8791 12:50 落地国际楼，入境取行李+JR最快 <strong>14:15–14:50</strong> 才到札幌站，务必改用下方两种方案。</p>
-      </div>
-
       <div class="rounded-2xl bg-slate-900 text-white p-3 space-y-1.5 text-[11.5px]">
-        <div class="font-extrabold text-amber-300">📸 定山源泉公园营业时间 & P1/P2 出片黄金窗</div>
+        <div class="font-extrabold text-amber-300">📸 定山源泉公园营业时间 & P1 出片黄金窗</div>
         <div class="text-slate-200 leading-relaxed">• <strong>公园营业时间</strong>：<strong>07:00 – 21:00</strong>（21:00 关园熄灯，距章月步行仅 <strong>3 分钟</strong>，官网欢迎穿浴衣散步）。</div>
-        <div class="text-slate-200 leading-relaxed">• <strong>拍 P2（深蓝天空+暖黄球灯木亭）</strong>：不是凌晨！1/7 日落 <strong>16:16</strong>，蓝调黄金窗仅 <strong>16:20–16:45</strong>（16:48 天全黑）；次日 1/8 公园 07:00 才开门、07:04 就日出，早起也拍不到深蓝调。<strong>想拍 P2 务必选方案① 15:00 河童号！</strong></div>
         <div class="text-slate-200 leading-relaxed">• <strong>拍 P1（全黑雪夜+木屋檐暖灯浴衣）</strong>：1/7 <strong>17:00–20:50</strong> 关园前任意时间皆可拍（建议国内自备花色浴衣+腰带，外穿羽绒服走到机位再脱外套速拍）。</div>
       </div>
 
       <div class="rounded-2xl border-2 border-purple-300 bg-purple-50/40 p-3 space-y-1.5 text-[11.5px]">
-        <div class="font-extrabold text-purple-950">🗓️ 1/7–1/8 章月拍照 + 私汤 + 晚餐保姆级精确流程</div>
+        <div class="font-extrabold text-purple-950">🗓️ 1/7–1/8 章月入住 + 拍照 + 私汤精确流程</div>
         <ol class="list-decimal pl-4 text-slate-700 space-y-1 leading-relaxed">
           <li><strong>12:50 落地新千岁</strong>：用 Visit Japan Web 码快速通关取行李 → B1 乘 <strong>JR 快速 Airport</strong>（约 13:50–14:10 发车，37m 到札幌站）。</li>
           <li><strong>15:00–15:55 乘河童号</strong>：札幌站 27 号站台发车 → 15:55 到「定山溪神社前」，走 3 分钟 <strong>16:00 抵章月</strong>。</li>
-          <li><strong>16:00–16:15 极速入住 & 换装</strong>：前台办入住并选 <strong>19:00 档晚餐</strong>（留足拍照时间！）→ 回房放行李，换好浴衣外披厚羽绒服+防滑雪地靴。</li>
-          <li><strong>16:15–16:48【黄金蓝调拍 P2】</strong>：步行 3 分钟直奔 <strong>定山源泉公园</strong> 足汤木亭，精准拍出深蓝天空 + 暖黄球形灯雪景！</li>
-          <li><strong>16:50–17:15【全黑雪夜拍 P1】</strong>：16:48 天全黑后原地转场木屋檐/灯笼雪堆机位，拍 P1 同款雪夜回头氛围照（脱外套速拍 5–10 分钟防冻）。</li>
+          <li><strong>16:00–16:40 入住休整 & 换装</strong>：前台办入住、回房放行李稍作休整，换好浴衣外披厚羽绒服+防滑雪地靴。</li>
+          <li><strong>16:50–17:15【全黑雪夜拍 P1】</strong>：16:48 天全黑后步行 3 分钟到 <strong>定山源泉公园</strong> 木屋檐/灯笼雪堆机位，拍 P1 同款雪夜回头氛围照（脱外套速拍 5–10 分钟防冻）。</li>
           <li><strong>17:20–18:45 回酒店暖身 & 免费吃喝</strong>：直奔章月休息室免费吃 <strong>大黑馒头&热茶（19:00止）</strong> + <strong>8种世界蜂蜜吧</strong>，也可先泡大浴场回血。</li>
-          <li><strong>19:00–20:15 享用会席晚餐</strong>（若选方案② 17:14 才到店，则跳过步骤4，直接 17:30–18:30 或 20:20–20:50 去拍 P1 雪夜照）。</li>
           <li><strong>20:20–20:50（可选补拍）</strong>：若还想补拍人更少的 P1 雪夜照，赶在公园 <strong>21:00 关门前</strong> 走 3 分钟速拍。</li>
           <li><strong>21:00–21:50 泡 4F 预约私汤</strong>（提前 1 天约 ¥3,300 锁 21:00 档，饭后泡汤最舒服）→ 晚间甜点（至 21:30）→ 休息。</li>
           <li><strong>次日 1/8 07:30–10:15</strong>：吃早餐（07:00–09:00）+ 休息室早咖啡（07:30–10:30）→ <strong>10:15 退房步行 3 分钟</strong> 到万世阁前坐 <strong>10:30 直达二世古大巴</strong>！</li>
@@ -2770,11 +2752,11 @@ function openMasterGuide(focusTab = 'day1') {
       </div>
 
       <div class="space-y-2.5">
-        <div class="text-xs font-extrabold text-slate-900">1/7 落地直去章月：两方案完整时刻表 & 错车兜底</div>
+        <div class="text-xs font-extrabold text-slate-900">1/7 落地直去章月：交通时刻表 & 错车兜底</div>
 
         <div class="rounded-2xl border-2 border-blue-300 bg-blue-50/40 p-3 space-y-2 text-[11.5px]">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-extrabold text-slate-900">方案 ① 最推荐：JR + 河童号（★15:00发 · 约16:00到）</span>
+            <span class="font-extrabold text-slate-900">JR + 河童号直达（★15:00发 · 约16:00到）</span>
             <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-extrabold shrink-0">¥2,690/人 ≈ 112元</span>
           </div>
           <p class="text-slate-700 leading-relaxed"><strong>第 1 段 JR 快速 Airport</strong>（新千岁国内楼 B1 → 札幌站）：<strong>每小时 6 班（约 10 分钟一班）</strong>，37 分钟，<strong>¥1,230（≈51元）</strong>，刷 IC 卡免预约。12:50 落地用 VJW 快速出关，搭 13:50–14:10 间任意一班即可。</p>
@@ -2793,23 +2775,11 @@ function openMasterGuide(focusTab = 'day1') {
               <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-extrabold">★15:00→15:55（推荐）</span>
               <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold border border-amber-300">16:00→16:55（末班备选）</span>
             </div>
-            <div class="text-[10.5px] text-slate-600 leading-relaxed">• 下车走 3 分钟即章月！搭 <strong>15:00 班</strong> 约 16:00 到，刚好赶上 16:16 日落蓝调雪景。<br>• <strong>万一错过 16:00 末班</strong>：留在同一站台（<strong>27 号站台</strong>）改乘定铁普通路线巴士 <strong>快速 7 / 快速 8J（认准带 J）</strong>，傍晚持续发车、免预约可刷 IC 卡、约 70–80 分钟到「定山溪神社前」（现场查 Google Maps 实时班次，注意 19:00 入住 / 19:30 晚餐红线）。</div>
+            <div class="text-[10.5px] text-slate-600 leading-relaxed">• 下车走 3 分钟即章月！搭 <strong>15:00 班</strong> 约 16:00 到，入住休整后时间充裕，天黑即可步行去拍雪夜照。<br>• <strong>万一错过 16:00 末班</strong>：留在同一站台（<strong>27 号站台</strong>）改乘定铁普通路线巴士 <strong>快速 7 / 快速 8J（认准带 J）</strong>，傍晚持续发车、免预约可刷 IC 卡、约 70–80 分钟到「定山溪神社前」（现场查 Google Maps 实时班次，注意 19:00 入住 / 19:30 晚餐红线）。</div>
           </div>
           <a href="https://www.jotetsu.co.jp/bus/kappa_liner/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 underline">定铁河童号官网预约（1/6 17:00前网约省¥240）↗</a>
         </div>
 
-        <div class="rounded-2xl border border-rose-200 bg-white p-3 space-y-2 text-[11.5px]">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-extrabold text-slate-900">方案 ② 最省力：机场直达大巴（★全天仅 1 班 · 17:14到）</span>
-            <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold shrink-0">¥3,500/人 ≈ 145元</span>
-          </div>
-          <div class="bg-rose-50/60 rounded-xl p-2.5 border border-rose-200 space-y-1">
-            <div class="text-[11px] font-extrabold text-rose-950">🚌 定山溪温泉 Airport Liner 完整时刻表（冬季每日仅发 1 班！）</div>
-            <div class="inline-block px-2 py-0.5 rounded bg-rose-600 text-white text-[10.5px] font-extrabold">★15:15 国际楼 1F 87号站台（15:18 国内楼 20/21号）→ 17:14 直达章月门口</div>
-            <div class="text-[10.5px] text-slate-700 leading-relaxed">• 0 换乘不拖箱，落地后可在机场吃拉面逛伴手礼；限 1 件大箱/人、车上无洗手间；到店已天黑，室外雪景留 1/8 清晨拍。<br>• <strong>万一航班延误错过 15:15</strong>：通过 VELTRA 申请延误退款，立刻无缝切回 <strong>方案 ①</strong>（JR 至札幌 → 16:00 末班河童号或 27 号站台普通快速 7/8J）。</div>
-          </div>
-          <a href="https://www.veltra.com/jp/japan/hokkaido/niseko/a/209013" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 underline">VELTRA 预约（须在 1/5 18:00 前订，不可改期）↗</a>
-        </div>
       </div>
 
       <div class="rounded-2xl border border-amber-200 bg-amber-50/50 p-3 space-y-1.5 text-[11.5px]">
@@ -2879,17 +2849,27 @@ function openMasterGuide(focusTab = 'day1') {
         <a href="https://en.grand-hirafu.jp/snow/tickets/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 underline">比罗夫官方在线购票（省约5%）↗</a>
       </div>
 
-      <div class="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-3 space-y-1.5 text-[11.5px]">
-        <div class="font-extrabold text-indigo-950">🎬 新手拍羊蹄山视频 · 保姆级步步动线</div>
+      <div class="rounded-2xl border-2 border-indigo-300 bg-indigo-50/50 p-3 space-y-2 text-[11.5px]">
+        <div class="font-extrabold text-indigo-950">🎬 1/8（周五）比罗夫蓝调羊蹄山视频 · 精确时间表与机位</div>
+        <div class="rounded-xl bg-slate-900 text-white p-2.5 space-y-1 text-[11px]">
+          <div class="font-extrabold text-amber-300">🌌 1/8 蓝调黄金窗：16:25–16:48（日落 16:19 · 全黑 16:51）</div>
+          <div class="text-slate-200 leading-relaxed">• <strong>最晚 16:15 前站上机位</strong>，16:30–16:42 是深蓝天空 + 羊蹄山 + 暖黄灯火巅峰！夜场 16:00–19:00 开放 <code>Ace Family Quad</code> / <code>Ace Gondola</code> / <code>King Gondola</code> / <code>King Holiday Pair</code>。</div>
+          <div class="text-slate-200 leading-relaxed">• <strong>新手首选机位</strong>：坐 <strong><code>Ace Family Quad</code></strong> 到顶滑 <strong><code>Family Course</code>（家庭初级道）</strong>，左侧夜场暖灯柱 + 山下村庄万家灯火 + 正对完整羊蹄山，缓坡最好控速跟拍！进阶高视角可选 <strong><code>King Gondola</code>（原 Hirafu Gondola）</strong> 或 <strong><code>King Holiday Pair</code></strong>。</div>
+        </div>
         <ol class="list-decimal pl-4 text-slate-700 space-y-1 leading-relaxed">
-          <li><strong>取装备</strong>：Hotel101 步行 6 分钟到 Good Sports（09:00开门）取雪具。</li>
-          <li><strong>去雪场</strong>：坐 Hotel101 免费接驳车，或走 1 分钟到「山田交差点」坐免费村内循环巴士（避开 10:00–11:30 / 13:30–15:00 / 18:00–19:30 停运）→ 认准下车点 <strong><code>.Base</code> / ALPEN NODE（Ace 缆车山脚）</strong>！</li>
-          <li><strong>取票存包</strong>：在 <code>.Base</code> 扫码取票/买点票，站内小/中号存包柜<strong>仅限无现金支付</strong>（Suica/信用卡/PayPay）。</li>
-          <li><strong>平地热身</strong>：<code>.Base</code> 门口平地免费穿板练刹车（不刷票）。</li>
-          <li><strong>初级绿道拍滑行</strong>：坐 <strong><code>Ace Family Quad</code>（家庭道）</strong>，最宽最缓，新手拍近景跟拍最安全（点票 2 点/趟）。</li>
-          <li><strong>拍羊蹄山全景避坑</strong>：新 10 人座 <strong><code>Ace Gondola</code></strong> 直达山顶 <code>NEST813</code> 观景台机位无敌，但<strong>绿道滑下来后段会并入陡峭红道</strong>！纯新手第一天别硬滑，可买 ¥4,600 观光往返票坐缆车下山；第二天熟练刹车后再滑 <strong><code>Holiday</code> 绿道</strong>。</li>
-          <li><strong>黄金机位时段</strong>：<strong>08:30–10:30</strong>（面条雪+人少+羊蹄山最清）或 <strong>15:30–16:15</strong> 日落粉蓝光；手机贴暖宝宝放内袋防冻关机。</li>
+          <li><strong>09:00–10:15 章月早餐并退房</strong>：吃完早餐整理行李，<strong>10:15 前</strong> 办完退房。</li>
+          <li><strong>10:15–10:25 步行候车</strong>：步行 3–4 分钟（160 米）到 <strong>定山溪万世阁 Hotel Milione 巴士站</strong> 候车。</li>
+          <li><strong>10:30–12:26 直达比罗夫</strong>：乘北海道中央巴士滑雪专线（约 2 小时），<strong>12:26 抵比罗夫迎宾中心</strong>。</li>
+          <li><strong>12:26–13:05 酒店寄行李 + 简餐（预留 40 分钟）</strong>：乘 <strong>Hotel101 免费接驳车</strong>（或打车 5–10 分钟）到 <strong>Hotel101 - Niseko</strong> 前台寄存行李，附近快速吃午饭。</li>
+          <li><strong>13:05–14:20 租雪服雪具 & 换装（预留 1 小时 15 分钟）</strong>：步行 6 分钟到 <strong>Good Sports</strong>（09:00–17:00）取雪服/板/鞋/头盔，旺季试穿调固定器预留 45–60 分钟，直接穿雪服出发最省时。</li>
+          <li><strong>14:20–14:50 赴雪场取票存包（预留 30 分钟）</strong>：乘酒店接驳车或打车（避开村内免费巴士 13:30–15:00 停运时段）到 <strong><code>.Base</code>（Ace 缆车山脚）</strong> 扫码取票/购票，站内无现金存包柜存鞋包。</li>
+          <li><strong>14:50–15:55 平地热身 + 踩点试拍（预留 1 小时）</strong>：<code>.Base</code> 门口平地练刹车，坐 <strong><code>Ace Family Quad</code></strong> 试滑 1–2 趟，提前找好正对羊蹄山与小镇灯光的坡段并试好构图。</li>
+          <li><strong>16:00–16:15 准时上缆车就位</strong>：<strong>最晚 16:05 坐上 <code>Ace Family Quad</code></strong>，16:15 前稳稳站在家庭道中上段；手机背面贴暖宝宝防冻关机，曝光微降一档等天转蓝。</li>
+          <li><strong>16:25–16:48 蓝调黄金 23 分钟正式开拍</strong>：连拍滑行跟拍与背影定格照！16:50 后可继续滑夜场至 19:00，并留意周五晚雪道烟花公告；若 1/8 遮山，<strong>1/9 16:25–16:50</strong>（日落 16:20）可补拍。</li>
         </ol>
+        <div class="text-[10.5px] text-indigo-900 bg-white/80 rounded-xl p-2 border border-indigo-200 leading-relaxed">
+          💡 <strong>1/8 雪票建议</strong>：下午 15:00 踩点+拍蓝调买 <strong>新手 12 点票（¥7,500，2 点/趟可滑 6 趟）</strong> 最灵活；若 16:00 才刷缆车，单买 <strong>夜场票（网购 ¥6,200 / 现场 ¥6,900）</strong> 最省钱。另注意 <code>Ace Gondola</code> 山顶绿道后段会并入陡红道，第一天纯新手别硬滑。
+        </div>
       </div>
     `;
   } else if (focusTab === 'day4') {
@@ -2921,8 +2901,7 @@ function openMasterGuide(focusTab = 'day1') {
         <div class="font-extrabold text-rose-950">⏰ 必办预约死线清单（按时间倒排）</div>
         <ol class="list-decimal pl-4 text-slate-700 space-y-1 leading-relaxed">
           <li><strong>1/3 前（提前5天）</strong>：在 <a href="https://goodsports.co.jp/white_eng/rental/" target="_blank" rel="noopener noreferrer" class="text-rose-700 font-bold underline">Good Sports 官网</a> 订雪具享 <strong>75 折</strong>（省近一半），并网购国内手套/雪镜/护脸/滑雪袜/护具。</li>
-          <li><strong>1/5 18:00 前</strong>：若选方案 ② 直达大巴，在 <a href="https://www.veltra.com/jp/japan/hokkaido/niseko/a/209013" target="_blank" rel="noopener noreferrer" class="text-rose-700 font-bold underline">VELTRA</a> 订 1/7 15:15 机场→章月直达大巴（¥3,500/人）。</li>
-          <li><strong>1/6 17:00 前</strong>：在 <a href="https://www.shogetsugrand.com/contact" target="_blank" rel="noopener noreferrer" class="text-rose-700 font-bold underline">章月官网</a> 提前预约私汤（¥3,300 省 ¥1,100）；若选方案 ①，顺手在 <a href="https://www.jotetsu.co.jp/bus/kappa_liner/" target="_blank" rel="noopener noreferrer" class="text-rose-700 font-bold underline">定铁官网</a> 约 15:00（或 16:00 末班）河童号（网约 ¥1,460/人）。</li>
+          <li><strong>1/6 17:00 前</strong>：在 <a href="https://www.shogetsugrand.com/contact" target="_blank" rel="noopener noreferrer" class="text-rose-700 font-bold underline">章月官网</a> 提前预约私汤（¥3,300 省 ¥1,100），并顺手在 <a href="https://www.jotetsu.co.jp/bus/kappa_liner/" target="_blank" rel="noopener noreferrer" class="text-rose-700 font-bold underline">定铁官网</a> 约 15:00（或 16:00 末班）河童号（网约 ¥1,460/人）。</li>
           <li><strong>1/7 12:00 前</strong>：在 <a href="https://teikan.chuo-bus.co.jp/ski_bus/niseko/" target="_blank" rel="noopener noreferrer" class="text-rose-700 font-bold underline">中央巴士官网</a> 订 1/8 10:30 定山溪万世阁→二世古直达大巴（¥5,300/人）。</li>
           <li><strong>出发前</strong>：网购 <a href="https://en.grand-hirafu.jp/snow/tickets/" target="_blank" rel="noopener noreferrer" class="text-rose-700 font-bold underline">比罗夫 H/H 雪票</a>，下载 <strong>Hotel101 App</strong> 并向酒店确认 1/8 迎宾中心接驳点。1/10 住札幌，到站后先放箱。</li>
           <li><strong>1/9 晚</strong>　确认 Midtown Niseko 往俱知安站的站牌，或预约 08:20 出租车。</li>
@@ -2932,7 +2911,7 @@ function openMasterGuide(focusTab = 'day1') {
       <div class="rounded-2xl border border-slate-200 bg-white p-3 space-y-2 text-[11px]">
         <div class="font-extrabold text-slate-900">💰 全行程主要费用明细表（人均参考，100 日元 ≈ 4.15 元）</div>
         <div class="divide-y divide-slate-100">
-          <div class="py-1.5 flex justify-between gap-2"><span>1/7 机场→章月（方案①JR+河童号 / 方案②直达）</span><strong class="text-slate-900 shrink-0">¥2,690(112元) / ¥3,500(145元)</strong></div>
+          <div class="py-1.5 flex justify-between gap-2"><span>1/7 机场→章月（JR + 河童号）</span><strong class="text-slate-900 shrink-0">¥2,690 (≈112元)</strong></div>
           <div class="py-1.5 flex justify-between gap-2"><span>1/7 章月私汤 50 分钟（提前约 / 整间）</span><strong class="text-slate-900 shrink-0">¥3,300 (≈137元/间)</strong></div>
           <div class="py-1.5 flex justify-between gap-2"><span>1/8 定山溪万世阁→比罗夫直达大巴</span><strong class="text-slate-900 shrink-0">¥5,300 (≈220元)</strong></div>
           <div class="py-1.5 flex justify-between gap-2"><span>1/8–9 Good Sports 租全套（1天 / 2天75折）</span><strong class="text-emerald-700 shrink-0">¥12,375(513元) / ¥19,125(793元)</strong></div>
