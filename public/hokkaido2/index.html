@@ -491,12 +491,12 @@ body.d4only{overflow:auto;display:block;padding:0;background:#edf3f8;height:auto
 <div class="intro"><small>1/7–1/11　北海道境内交通 · 两人合计</small><h3 id="ttMoney" aria-live="polite"></h3><p id="ttPer"></p></div>
 <section><h2>按天看车费 <i>两人 · 日元</i></h2>
 <table><tr><th>日期</th><th>路段</th><th>金额</th></tr>
-<tr><td>1/7</td><td>机场 → 札幌 → 章月</td><td>5,380</td></tr>
+<tr><td>1/7</td><td id="ttArrivalMode">机场 → 札幌 → 章月</td><td id="ttArrival">5,380</td></tr>
 <tr><td>1/8</td><td>万世阁 → 比罗夫</td><td>10,600</td></tr>
 <tr><td>1/8–9</td><td>雪场与酒店接驳</td><td id="ttLocal"></td></tr>
 <tr><td>1/10</td><td>二世谷 → 小樽 → 薄野</td><td id="ttTen"></td></tr>
 <tr><td>1/11</td><td id="ttMode"></td><td id="ttAir"></td></tr></table>
-<p>1/7 每人 JR 1,230 ＋ 河童号网约 1,460。1/8 滑雪巴士每人 5,300。雪场接驳默认免费，打车可在下方补记。</p>
+<p>1/7 可选河童号提前网约/现场购票、真驹内普通公交或机场直达；请在下方切换，交通费自动更新。1/8 滑雪巴士每人 5,300。雪场接驳默认免费，打车可在下方补记。</p>
 <details><summary>展开 1/10 的每一段交通费</summary>
 <table><tr><th>路段</th><th>两人合计</th></tr>
 <tr><td>Hotel101 附近 → 俱知安</td><td id="ttRide"></td></tr>
@@ -504,7 +504,8 @@ body.d4only{overflow:auto;display:block;padding:0;background:#edf3f8;height:auto
 <tr><td>9 路往返 ＋ 天狗山缆车</td><td id="ttRope"></td></tr><tr><td>小樽 → 札幌</td><td>1,600</td></tr>
 <tr><td>札幌 → 薄野</td><td id="ttTown"></td></tr></table>
 <p>分开买票时，每人巴士往返 480、缆车 2,000。交通合计不含寄存、餐饮、住宿、滑雪票和机票。</p></details></section>
-<section><h2>调整交通方案</h2><p>按两人计，和 10 日出发、11 日返程同步。</p>
+<section><h2>调整交通方案</h2><p>按两人计，1/7交通方案可切换，和10日出发、11日返程同步。</p>
+<label>1/7 机场至章月 · 两人<select id="arrivalFare"><option value="5380">JR＋河童号网约 · 5,380</option><option value="5860">JR＋河童号现场 · 5,860</option><option value="4540">JR＋地铁＋真驹内12J/H · 4,540</option><option value="7000">机场直达巴士 · 7,000（有座时）</option></select></label>
 <label>1/8–9 额外车费（日元）<input type="number" min="0" id="localFare" value="0" inputmode="numeric"></label>
 <label>Hotel101 出发方式<select id="ride"><option value="800">08:28 公交 · 800</option><option value="2700-3500">预约普通计价车 · 约 2,700–3,500</option><option value="3980-4780">GO 即时叫车 · 约 3,980–4,780</option></select></label>
 <label>巴士及缆车<select id="rope"><option value="4960">现场分开买 · 4,960</option><option value="4900">小樽出发套票 · 4,900</option></select></label>
@@ -570,7 +571,9 @@ function bindMoney(container){
   const amount=k=>Math.max(0,Math.floor(Number(get(k).value)||0));
   const cab=get('ride').value.split('-').map(Number),lo=cab[0],hi=cab.at(-1);
   const town=amount('town'),rope=amount('rope'),local=amount('localFare'),air=amount('airFare');
-  const d=4780+town+rope,base=15980+local+d+air;
+  const arrival=amount('arrivalFare'),d=4780+town+rope,base=arrival+10600+local+d+air;
+  get('ttArrival').textContent=num(arrival);
+  get('ttArrivalMode').textContent=arrival===4540?'机场 → 札幌 → 真驹内 → 章月':arrival===7000?'机场 → 章月直达':'机场 → 札幌 → 章月';
   get('ttMoney').textContent='¥'+range(base+lo,base+hi)+' · 约 '+range(Math.round((base+lo)*.0415),Math.round((base+hi)*.0415))+' 元';
   get('ttPer').textContent='人均约 ¥'+range(Math.round((base+lo)/2),Math.round((base+hi)/2))+'　·　含天狗山缆车';
   get('ttLocal').textContent=num(local);
@@ -580,7 +583,7 @@ function bindMoney(container){
   get('ttRide').textContent=range(lo,hi);
   get('ttRope').textContent=num(rope);
   get('ttTown').textContent=num(town);
-  const numbers=fields.filter(el=>el.id!=='localFare').map(el=>el.type==='number'?String(amount(el.id)):el.value==='auto'?dinner:el.value);
+  const numbers=fields.filter(el=>!['localFare','arrivalFare'].includes(el.id)).map(el=>el.type==='number'?String(amount(el.id)):el.value==='auto'?dinner:el.value);
   get('sum').textContent=dayTotal(numbers);
   get('sumMini').textContent=get('sum').textContent;
   syncMarkers();
@@ -1773,7 +1776,7 @@ const ROUTES = {
         badge: '错过16:00末班备用 · 免约刷IC卡',
         badgeColor: 'bg-amber-50 text-amber-800',
         time: '地铁约18分钟＋巴士约40–50分钟及等车',
-        price: '地铁票另计＋巴士¥750/人',
+        price: '地铁¥290＋巴士¥750＝¥1,040/人',
         note: '真驹内站3号站台，平日15:25/15:50/16:24/16:53/17:21/17:51/18:25等班次均到定山溪。下车定山溪神社前，步行约3分钟。免预约；19:00入住/19:30晚餐红线，晚到提前联系。'
       }
     ]
@@ -1796,6 +1799,7 @@ const ROUTES = {
         price: '¥1,230 + 网约¥1,460 = ¥2,690 (≈112元)',
         note: '河童号全天11班：09:10/09:35/10:30/10:45/11:30/12:30/13:30/14:00/14:30/★15:00/16:00。错过或满座，则地铁南北线至真驹内站3号站台乘12J/12H（免预约）兜底。'
       },
+      { mode: 'JR + 地铁南北线 + 真驹内普通巴士', badge:'灵活首选 · 无需预约', badgeColor:'bg-emerald-50 text-emerald-800', time:'JR约37–45分钟＋地铁18分钟＋巴士约40–50分钟及等车', price:'¥2,270/人（两人¥4,540）', note:'JR札幌站出闸沿绿色南北线标识，地铁さっぽろN06 1号站台真驹内行到终点N16。真驹内站3号巴士站台乘12J/12H，定山溪神社前下车约3分钟到章月。15:50发→16:30到；16:24发→17:05到。' },
       { mode: '冬季温泉机场直达（备选）', badge:'无需换乘 · 预约制', badgeColor:'bg-amber-50 text-amber-800', time:'15:15 国际航站楼 → 17:14 章月酒店门口', price:'¥3,500/人', note:'每日1班30座，必须预约。旧北都交通85号站定山溪线全便运休；这是冬季新线路。较推荐河童号晚79分钟，缩短拍照时间。' }
     ]
   },
@@ -2963,7 +2967,21 @@ function openMasterGuide(focusTab = 'day1') {
           <a href="https://jotetsu.quicktrip.jp/buy" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-blue-700 text-white text-[11px] font-extrabold active:scale-95 transition" style="display:inline-flex;margin:3px 4px 3px 0;padding:7px 12px;border-radius:10px;background:#1d4ed8;color:white;font-weight:700;text-decoration:none">预约河童号 · ¥1,460/人 ↗</a> <span class="text-slate-600">1/6 17:00 JST 前；避免重复订两班。<a href="https://www.jotetsu.co.jp/bus/kappa_liner/" target="_blank" rel="noopener noreferrer" class="underline">官方规则</a></span>
           <div class="rounded-xl border border-amber-200 bg-amber-50 p-2.5 mt-2"><strong>更稳妥：冬季定山溪温泉机场直达巴士（非河童号）</strong><p>1/7 国际航站楼 15:15 → 章月酒店门口 17:14，¥3,500/人（两人¥7,000），一日一班、30席、必须预约；航班延误导致错过可联系退款。相比 15:55 河童号晚约79分钟，原傍晚拍照计划须缩短。北都交通原85号站定山溪线官网仍为全便运休，请勿按旧攻略候车。12/25查1/7官方售票日历已满座；有退票才考虑本班。考虑12:50国际航班抵达不确定，此班是有座时更稳的方案；比16点河童号到章月仅晚约16分钟，两人多¥1,620。若选择本班，17:14到酒店后入住换装，17:45–18:15拍雪夜照，其余保留19:00晚餐、21:00私汤。航班延误错过可联系全额退款；单纯过关迟到不保证享有同样规则。</p><a href="https://www.kosokubus.com/index.php?busCode=CP00101&amp;busType=0&amp;linkType=0%3Futm_source%3Dcrp_fjok&amp;page=bus_detail_rosen" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-700 text-white text-[11px] font-extrabold active:scale-95 transition" style="display:inline-flex;margin:3px 4px 3px 0;padding:7px 12px;border-radius:10px;background:#92400e;color:white;font-weight:700;text-decoration:none">预约机场直达 ↗</a><a href="https://jozankei-liner.jp/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-700 text-white text-[11px] font-extrabold active:scale-95 transition" style="display:inline-flex;margin:3px 4px 3px 0;padding:7px 12px;border-radius:10px;background:#334155;color:white;font-weight:700;text-decoration:none">官方时刻与规则 ↗</a></div>
         </div>
-
+        <div id="makomanai-fallback" class="rounded-2xl border-2 border-emerald-300 bg-emerald-50/70 p-3 space-y-2 text-[11.5px]">
+  <div class="flex items-center justify-between gap-2"><strong class="text-emerald-950 text-xs">方案 B｜真驹内普通巴士 · 免预约、到站就走</strong><span class="shrink-0 text-[10px] rounded-full bg-emerald-700 text-white font-bold px-2 py-0.5">¥2,270/人</span></div>
+  <p class="text-slate-700">河童号没空位、来不及或不想等16:00，就走此路线。全程单独票价两人 <strong>¥4,540</strong>（比河童号网约两人少¥840；IC卡如适用换乘优惠可能更低）。JR札幌站之后约65–90分钟，包含换乘、等车与步行，冬季可能延误。</p>
+  <ol class="list-decimal pl-4 space-y-2 text-slate-700 leading-relaxed">
+    <li><strong>新千岁机场 → JR札幌站</strong>：国内航站楼B1的JR快速 Airport，约37–45分钟，¥1,230/人。国际出关后沿「JR線」标识走到国内楼B1，拖行李找电梯。</li>
+    <li><strong>JR札幌站 → 地铁さっぽろ N06</strong>：JR出闸后走地下通道跟着绿色「地下鉄 南北線」指示，约5–10分钟（预留10–15分钟）；不是蓝色「東豊線」。刷IC卡进地铁，<strong>1号站台、真駒内（Makomanai）行</strong>，坐到终点N16（10站，约18分钟，¥290）。<a href="https://www.city.sapporo.jp/documents/159423/sapporo.pdf" target="_blank" rel="noopener noreferrer" class="text-emerald-800 underline">札幌地铁官方构内图 ↗</a></li>
+    <li><strong>真驹内站 → 3号巴士站台</strong>：出闸跟「バスのりば」标牌走到站前公交区，约2–5分钟。认准 <code>12J 定山渓車庫前</code> 或 <code>12H 豊平峡温泉</code>，两种都经定山溪神社前，均免预约。普通路巴士¥750/人，原则后门上车、前门下车，刷同一张Suica/PASMO/Kitaca等IC卡上下车；行李自行看管、不要堵通道。</li>
+    <li><strong>下车：定山渓神社前</strong>（Jozankei Jinja-mae）。路线会经过同名站两次，按官方时刻表第一处神社前下车；从站步行约3分钟到章月（约150–250米估算，按现场地图，注意过街和积雪），提前按下车铃。<a href="https://www.google.com/maps/dir/?api=1&amp;origin=%E5%AE%9A%E5%B1%B1%E6%B8%93%E7%A5%9E%E7%A4%BE%E5%89%8D&amp;destination=%E7%AB%A0%E6%9C%88%E3%82%B0%E3%83%A9%E3%83%B3%E3%83%89%E3%83%9B%E3%83%86%E3%83%AB&amp;travelmode=walking" target="_blank" rel="noopener noreferrer" class="text-emerald-800 underline">最后一段步行导航 ↗</a></li>
+  </ol>
+  <div class="rounded-xl bg-white border border-emerald-200 p-2.5"><strong>1/7 周四 · 真驹内3号站台 → 定山溪神社前（按第一处停靠；全为日本时间）</strong>
+   <div class="grid grid-cols-3 gap-1 mt-1 text-[10.5px]"><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>14:48→15:30</strong><br>12H</div><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>15:25→16:06</strong><br>12J</div><div class="rounded-lg bg-emerald-100 text-emerald-950 p-1.5"><strong>15:50→16:30</strong><br>12H</div><div class="rounded-lg bg-emerald-100 text-emerald-950 p-1.5"><strong>16:24→17:05</strong><br>12J</div><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>16:53→17:34</strong><br>12H</div><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>17:21→18:02</strong><br>12J</div><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>17:51→18:31</strong><br>12H</div><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>18:25→19:05</strong><br>12J · 偏晚</div><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>19:25→20:05</strong><br>12J · 晚餐风险</div><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>20:14→20:54</strong><br>12J · 晚餐风险</div><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>20:40→21:18</strong><br>12J · 晚餐风险</div></div>
+   <p class="mt-1">例：15:00抵JR札幌站 → 约15:10–15:20乘地铁 → 约15:28–15:38到真驹内 → 15:50巴士 → 16:30神社前 → 约16:33章月。若错过15:50，16:24发、17:05到。18:25发车预计19:05到，须先联系酒店，晚餐19:30红线。以上为计划，不保证准点与上车容量。</p>
+   <div class="flex flex-wrap gap-1"><a href="https://www.jotetsu.co.jp/bus/global/qlqoi200000002wi-att/qlqoi20000000bdz.pdf#page=5" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-lg bg-emerald-700 text-white font-bold">官方中文完整时刻表 ↗</a><a href="https://www.jotetsu.co.jp/bus/times/260401/makomanaieki-3-1.pdf" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-lg bg-slate-100 text-slate-800 font-bold">真驹内站牌时刻 ↗</a><a href="https://www.google.com/maps/search/?api=1&amp;query=%E7%9C%9F%E9%A7%92%E5%86%85%E9%A7%85" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-lg bg-slate-100 text-slate-800 font-bold">真驹内地图 ↗</a></div>
+  </div>
+</div>
       </div>
 
       <div class="rounded-2xl border border-amber-200 bg-amber-50/50 p-3 space-y-1.5 text-[11.5px]">
