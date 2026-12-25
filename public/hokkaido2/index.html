@@ -249,6 +249,7 @@ body.d4only{overflow:auto;display:block;padding:0;background:#edf3f8;height:auto
 #sheet-tabs.guideTabs button,.compactNav button{font:700 12px/1.4 system-ui,sans-serif;white-space:nowrap;border:0;background:none;border-radius:9px;color:#37546a;padding:9px 0}
 #sheet-tabs.guideTabs button[aria-pressed=true],.compactNav button[aria-pressed=true]{background:#113557;color:white}
 .day1-view-switch{display:flex;align-items:center;padding:3px;gap:3px;background:#e5edf4;border:1px solid #cfdae4;border-radius:999px;width:100%;margin:0 0 6px;box-sizing:border-box}.day1-view-switch button{flex:1;min-height:34px;border:0;border-radius:999px;background:transparent;color:#475569;font:800 12px/1.3 system-ui,sans-serif;cursor:pointer}.day1-view-switch button[aria-pressed="true"]{background:#113557;color:#fff;box-shadow:0 1px 4px #0f172a22}.day1-view-switch button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}[data-guide-pane][hidden]{display:none!important}
+.compact-guide{display:grid;gap:9px;font-size:12px;color:#334155;line-height:1.5}.compact-card{border:1px solid #dbe4ec;background:white;border-radius:16px;padding:12px;display:grid;gap:7px;min-width:0}.compact-card strong{color:#0f2945}.compact-card h3{font-size:13px;font-weight:850;margin:0;color:#113557}.compact-card p{margin:0}.compact-card header{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}.compact-card header span{font-weight:800;font-size:10px;color:#64748b}.compact-card .crow{display:grid;grid-template-columns:80px minmax(0,1fr);gap:7px;padding:5px 0;border-top:1px solid #edf2f7}.compact-card .crows .crow:first-child{border:0}.compact-card time{color:#13669a;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:11.5px}.compact-card .links{display:flex;flex-wrap:wrap;gap:6px}.compact-card .links a,.compact-card .links button{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:#047857;color:white;text-decoration:none;padding:7px 10px;font:750 11px/1.3 system-ui,sans-serif;min-height:32px;border:0;cursor:pointer}.compact-card .links a.booking{background:#1d4ed8}.compact-card .links button{background:#334155}.compact-card .tip{font-size:11px;color:#475569;background:#f1f5f9;border-radius:9px;padding:7px 8px}.compact-card.accent{background:#eff6ff;border-color:#bfdbfe}.compact-card.warning{background:#fff7ed;border-color:#fed7aa}.compact-card.warning h3{color:#9a3412}.compact-card .cselect{display:grid;grid-template-columns:1fr 1fr;gap:6px}.compact-card .cselect button{border:1px solid #c9d5e2;border-radius:11px;background:white;color:#334155;padding:8px 5px;font-weight:800;font-size:11px;cursor:pointer}.compact-card .cselect button[aria-pressed="true"]{background:#113557;color:white;border-color:#113557}.compact-card .cselect button span{display:block;font-size:10px;font-weight:600;margin-top:3px}.compact-card button:focus-visible,.compact-card a:focus-visible{outline:2px solid #2563eb;outline-offset:2px}.compact-card .croute[hidden]{display:none!important}
 #dock-days{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 #dock-days .day-chip{text-align:center;padding:7px 0;white-space:nowrap}
 #dock-days .day-chip div{font-size:11px}
@@ -636,6 +637,8 @@ function dayTotal(values) {
  return '两人 '+pair(1)+' 日元 ≈ '+pair(.0415)+' 元';
 }
 function dayJump(id,scope=document){
+ const compact=scope.querySelector('#day4-simple-pane:not([hidden])');
+ if(compact){const key=id.startsWith('stop-')?'night':id;const target=compact.querySelector('[data-compact-section="'+key+'"]');if(target){const sc=compact.closest('#sheet-body');if(sc)sc.scrollTop+=target.getBoundingClientRect().top-sc.getBoundingClientRect().top-5;else target.scrollIntoView({block:'start'});}return;}
  const root=scope.querySelector('.d4');
  if(!root)return;
  const target=root.querySelector('#'+id);
@@ -2891,6 +2894,69 @@ sheetBody.addEventListener('click',e=>{
  openMasterGuide('day4');
  if(dest!=='hotel')requestAnimationFrame(()=>dayJump(dest,sheetBody));
 });
+
+function compactMap(label,destination,origin='',mode='walking'){
+ const q='https://www.google.com/maps/dir/?api=1'+(origin?'&amp;origin='+encodeURIComponent(origin):'')+'&amp;destination='+encodeURIComponent(destination)+'&amp;travelmode='+mode;
+ return '<a href="'+q+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>';
+}
+function compactLink(label,url,booking=false){return '<a class="'+(booking?'booking':'')+'" href="'+url.replace(/&/g,'&amp;')+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>'}
+function compactRows(rows){return '<div class="crows">'+rows.map(([t,body])=>'<div class="crow"><time>'+t+'</time><div>'+body+'</div></div>').join('')+'</div>'}
+function compactCard(title,body,links='',kind='',key=''){return '<section class="compact-card '+kind+'"'+(key?' data-compact-section="'+key+'"':'')+'><h3>'+title+'</h3>'+body+(links?'<div class="links">'+links+'</div>':'')+'</section>'}
+function compactGuide(tab,detail){
+ const nav=compactMap,link=compactLink,rows=compactRows,card=compactCard;
+ const hotel='Hotel101 Niseko, Kutchan',base='ALPEN NODE, Grand Hirafu, Kutchan',inn='Toyoko Inn Hokkaido Sapporo Susukino Junction',cts='New Chitose Airport Domestic Terminal',mil='Jozankei Manseikaku Hotel Milione, Sapporo',welcome='Hirafu Welcome Center, Kutchan',shog='Shogetsu Grand Hotel, Jozankei';
+ const officialSki='https://hirafu-hanazono.com/public/landing/en/shop.html';
+ if(tab==='day2')return [
+ card('1/8 · 章月 → 比罗夫',rows([['09:00','早餐、整理行李；10:15前退房'],['10:15','走3–4分钟至万世阁 Hotel Milione'],['10:30–12:26','<strong>直达巴士 → 比罗夫迎宾中心</strong>（¥5,300/人）'],['12:26','搭 Hotel101 免费接驳；寄箱、简餐。']])+'<p class="tip">巴士必约，确认预约编号；两人¥10,600。酒店接驳满员时打车估¥3,000–4,000。</p>',nav('章月→上车点',mil,shog)+nav('迎宾中心→Hotel101',hotel,welcome,'transit')+link('日文预约·现金','https://secure.j-bus.co.jp/hon/Route/Highway?gpcd=010201&rocd=0004',true)+link('中/英文预约·预付','https://teikaninbound.chuo-bus.co.jp/multi/skibus.html?lang=en',true),'warning'),
+ card('1/8 · 租装备、下午滑雪、烟花',rows([['13:05–14:20','租板、鞋、盔、雪服并换装'],['14:20–14:50','到 .Base 扫码取票、存包'],['14:50–16:15','练习、试拍；16:15前到蓝调机位'],['16:25–16:48','<strong>羊蹄山蓝调</strong>（Ace Family Quad / Family Course）'],['18:35–18:45','下山取包，近雪场吃饭；19:00停运'],['20:00','<strong>ALPEN NODE 山脚烟花 🎆</strong>'],['20:15后','接驳或打车回 Hotel101，办入住']]),nav('酒店→雪场 / 烟花',base,hotel,'transit'),'accent'),
+ card('租具 · 两天（选一家）','<p><strong>Good Sports：</strong>提前5天（1/3前）75折，板鞋＋雪服＋盔 ¥19,125/人。</p><p><strong>Hotel101 店：</strong>板鞋＋盔 ¥14,500/人；雪服、雪镜另询。</p><p class="tip">雪镜、手套另备。Good Sports 1/9 17:00前还；酒店店 19:00前还。</p>',link('Good Sports 预订','https://goodsports.co.jp/white_eng/rental/',true)+link('酒店租具预约','https://next-stage.bookfast.jp/public/booking/order02.jsf?mv=1&vs=nextstage',true)),
+ card('雪票 · 当天网购','<p>1/8 下午4小时 <strong>¥8,400</strong> 或夜场 <strong>¥6,200</strong>；1/9 一日 <strong>¥11,800</strong>（均每人）。</p><p>首次每人 IC 卡费 ¥500，次日充值旧卡；含开放缆车。</p><p class="tip">两人合计：4小时＋一日 ¥41,400；夜场＋一日 ¥37,000。不可随意退款，确认天气再买。</p>',link('官方买票 / 充值',officialSki,true)),
+ card('1/9 · 全天比罗夫，不去花园',rows([['上午','早餐、穿戴装备，前往比罗夫滑雪'],['16:25–16:50','若1/8没拍到蓝调，且不影响还具，可视天气补拍'],['16:30前','如租 Good Sports，建议结束滑雪；17:00前归还'],['19:00前','如租酒店 Next Stage，最晚19:00归还'],['晚上','整理行李，确认次日08:28巴士站牌']]),nav('Hotel101→比罗夫',base,hotel,'transit'),'accent')
+ ].join('');
+ if(tab==='day4'){
+ const get=id=>detail.querySelector('#'+id), val=id=>Number(get(id).value);
+ const p=nightPlan(val('train'),val('delay'),val('drop'),val('leg'),get('manual').checked,val('waitPal'));
+ const early=val('train')===1136, ride=dayChoices.ride||'800';
+ const walk='https://www.google.com/maps/dir/?api=1&travelmode=walking&origin='+encodeURIComponent(p.walk[0])+'&destination='+encodeURIComponent(p.walk.at(-1))+'&waypoints='+encodeURIComponent(p.walk.slice(1,-1).join('|'));
+ const otaru='JR Otaru Station',minami='Minami-Otaru Station',music='Otaru Music Box Museum Main Building',kitty='OTARU CAFE × HELLO KITTY',snoopy='SNOOPY Village Otaru',hon='本局前 バス停 小樽市',tengu='Otaru Tenguyama Ropeway',canal='浅草橋街園 小樽';
+ return [
+ card('01 · Hotel101 → 小樽',rows([['06:55','起床、早餐；理好行李、退房'],[ride==='800'?'08:00':'08:10',ride==='800'?'出门，08:15前到 Midtown Niseko 站':'大堂等已确认的出租车'],[ride==='800'?'08:28':'08:20',ride==='800'?'倶知安駅前行 巴士 → 08:50（¥400/人）':'打车到俱知安站'],['09:34','JR 直达 → 10:47 小樽（¥1,380/人；纸票）'],['10:47','小樽站寄箱（大柜 ¥600–700；寄存备选 ¥800/件）'],['11:17','JR一站 → 11:20 南小樽（¥210/人）']])+'<p class="tip">错过08:28优先打车；当晚先确认次日交通。错过09:34，下一参考班11:46→13:01。</p>',nav('酒店→Midtown站','ミッドタウンニセコ バス停 倶知安町',hotel)+nav('俱知安→小樽',otaru,'Kutchan Station','transit')+link('寄存预约','https://cloak.ecbo.io/space/SavMqMh_',true),'','hotel'),
+ card('02 · 堺町通逛店',rows([['11:35','音乐盒堂本馆；12:00蒸汽钟'],['12:05','Kitty 咖啡（17:00关）'],['12:45','北一硝子 → SNOOPY Village'],['13:20','海鲜丼/自由午餐'],['14:10','必须离店，往本局前巴士站']]),nav('南小樽→音乐盒堂',music,minami)+nav('Kitty咖啡',kitty)+nav('SNOOPY',snoopy)+nav('本局前站牌',hon),'','walk'),
+ card('03 · 天狗山蓝调',rows([['14:45','本局前9路 →15:00 天狗山（¥240/人）'],['15:24','缆车上山（往返¥2,000/人）'],['16:19','日落；留意下行排队'],['16:36','<strong>目标下山缆车</strong>（16:48备用）'],['17:07','山脚9路→17:18 本局前']])+'<p class="tip">确认缆车运行再买，官方巴士＋缆车套票¥2,450。</p>',nav('本局前→天狗山',tengu,hon,'transit')+link('缆车运行','https://tenguyama.ckk.chuo-bus.co.jp/')+link('套票','https://www.chuo-bus.co.jp/main/setticket/?n=117&ope=det',true),'accent','mt'),
+ card('04 · 运河 → 札幌',rows([['17:25',early?'浅草桥短拍，17:30走回车站':'浅草桥→中央桥；17:45往车站'],[get('bagTime').textContent,'取行李，买票进站'],[get('trainTime').textContent,'JR → <strong>'+dayClock(p.arrive)+' 札幌</strong>（¥800/人）']])+'<p class="tip">19:30前到札幌优先；大雪或返程延误则缩短运河。</p>',nav('本局前→运河',canal,hon)+nav('运河→小樽站',otaru,canal)+nav('小樽→札幌','Sapporo Station',otaru,'transit'),'','canal'),
+ card('05 · 薄野夜游（按当前计划自动更新）',rows(p.rows.filter(r=>r[3]||r[1].includes('办入住')||r[1].includes('预计回房')).map(r=>[dayClock(r[0]),r[1].replace(/<a [^>]*>(.*?)<\/a>/g,'$1')]))+'<p class="tip">'+(p.soul?'SOUL STORE 20:30关门、售罄即止，先确认。':'SAMURAI. 22:00截单。')+' PaL 通常01:30截单。'+(p.atInn>=1195?' 预计接近或超过20:00到店，提前联系酒店。':'')+'</p><p><strong>住宿：</strong>东横 INN 札幌薄野交叉点，已订；¥14,510/两人。</p>',nav('札幌站→酒店',inn,'Sapporo Station','transit')+link('夜游步行导航',walk)+'<button type="button" data-compact-detail="night">调整晚点 / 班次</button>','accent','night')
+ ].join('');
+ }
+ if(tab==='day5')return [
+ card('1/11 · 回程，15:35 国内线起飞',rows([['08:15','早餐（09:00结束）'],['10:00前','退房；确认前台寄存，出发前取箱']])+'<p class="tip">雪天优先查 JR / 道路状况。两种路线均无需提前预约。</p>',nav('酒店→新千岁机场',cts,inn,'transit'),'accent'),
+ card('交通方案（二选一，费用同步）','<div class="cselect" role="group" aria-label="机场交通方案"><button type="button" data-compact-air="3000" aria-pressed="false">A · 机场巴士<span>11:29 → 12:37</span><span>¥1,500/人</span></button><button type="button" data-compact-air="2880" aria-pressed="false">B · 地铁＋JR<span>10:55 → 12:06</span><span>¥1,440/人</span></button></div><div class="croute" data-compact-way="3000">'+rows([['11:05','取箱；11:15到酒店门前站牌「すすきの（南4西3）」'],['11:29','新千歳空港行き 巴士（备用11:09 / 11:19 / 11:39）'],['12:37','国内线1F，下车上2F北侧']])+'<div class="links">'+link('站牌地图','https://www.google.com/maps/d/viewer?ll=43.05589820000003,141.3538841&mid=1A36RZnEZK58FqHFG9D0NH1ngWiINWlk&z=19')+link('北都交通时刻','https://www.hokto.co.jp/en/airport-liner-bus/susukino/')+'</div><p class="tip">无需预约，满座需等车；不可刷 Suica。两人 ¥3,000。</p></div><div class="croute" data-compact-way="2880" hidden>'+rows([['10:55','酒店→薄野 N08（南北线）'],['11:05','往麻生方向2站→札幌 N06，¥210'],['11:30','JR 特别快速 Airport 70 → 新千岁，¥1,230'],['12:06','新千岁机场 B1→国内线2F北侧']])+'<div class="links">'+nav('酒店→薄野站','すすきの駅 南北線',inn)+nav('札幌→机场',cts,'Sapporo Station','transit')+link('JR 运行','https://www3.jrhokkaido.co.jp/trainlocation/location.html')+'</div><p class="tip">备用JR 11:33→12:17。两人 ¥2,880。</p></div>'),
+ card('航班 · 新千岁 → 成田 → 杭州',rows([['13:35','乐桃 App 开始值机'],['14:05','自助值机、托运；14:30目标安检'],['15:05','<strong>截止值机与托运，15:10前过A安检</strong>'],['15:35','MM578→17:25 成田 T1；取箱、重新值机托运'],['20:10','CA146→23:20 杭州萧山 T4']]),link('乐桃新千岁柜台图','https://www.flypeach.com/lm/ai/airports/airportguide_domestic/cts'),'warning')
+ ].join('');
+ return '';
+}
+function mountCompactGuide(tab){
+ const detail=document.createElement('div');
+ detail.id=tab+'-detail-pane';detail.dataset.guidePane='detail';detail.className='space-y-2.5';
+ while(sheetBody.firstChild)detail.append(sheetBody.firstChild);
+ const simple=document.createElement('div');simple.id=tab+'-simple-pane';simple.dataset.guidePane='simple';simple.className='compact-guide';
+ const bar=document.createElement('div');bar.className='day1-view-switch';bar.setAttribute('role','group');bar.setAttribute('aria-label','攻略显示版本');
+ bar.innerHTML=['simple','detail'].map(v=>'<button type="button" data-day1-view="'+v+'" aria-controls="'+tab+'-'+v+'-pane" aria-pressed="false">'+(v==='simple'?'简版':'详细版')+'</button>').join('');
+ sheetBody.append(bar,simple,detail);
+ const syncAir=()=>{if(tab!=='day5')return;const choice=dayChoices.airFare==='2880'?'2880':'3000';simple.querySelectorAll('[data-compact-air]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.compactAir===choice)));simple.querySelectorAll('[data-compact-way]').forEach(el=>el.hidden=el.dataset.compactWay!==choice)};
+ const select=view=>{
+  if(view==='simple'){simple.innerHTML=compactGuide(tab,detail);syncAir();}
+  simple.hidden=view!=='simple';detail.hidden=view!=='detail';
+  bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.day1View===view)));
+  sheetBody.scrollTop=0;
+ };
+ bar.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>select(b.dataset.day1View)));
+ simple.addEventListener('click',e=>{
+  const air=e.target.closest('[data-compact-air]');if(air){detail.querySelector('[data-trip="'+air.dataset.compactAir+'"]').click();syncAir();}
+  const adjust=e.target.closest('[data-compact-detail]');if(adjust){select('detail');requestAnimationFrame(()=>dayJump(adjust.dataset.compactDetail,sheetBody));}
+ });
+ select('simple');
+}
+
 function openMasterGuide(focusTab = 'day1') {
   selectedEntity = null;
   updateMapVisibility(false);
@@ -3174,6 +3240,7 @@ function openMasterGuide(focusTab = 'day1') {
     `;
   }
 
+  if(['day2','day4','day5'].includes(focusTab))mountCompactGuide(focusTab);
   if(focusTab==='day1'){
     const buttons=[...sheetBody.querySelectorAll('[data-day1-view]')];
     const panes=[...sheetBody.querySelectorAll('[data-guide-pane]')];
