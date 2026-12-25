@@ -248,6 +248,7 @@ body.d4only{overflow:auto;display:block;padding:0;background:#edf3f8;height:auto
 #sheet-tabs.guideTabs,.compactNav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:3px;gap:2px;background:#eaf0f6;border-radius:12px;margin-top:6px}
 #sheet-tabs.guideTabs button,.compactNav button{font:700 12px/1.4 system-ui,sans-serif;white-space:nowrap;border:0;background:none;border-radius:9px;color:#37546a;padding:9px 0}
 #sheet-tabs.guideTabs button[aria-pressed=true],.compactNav button[aria-pressed=true]{background:#113557;color:white}
+.day1-view-switch{display:flex;align-items:center;padding:3px;gap:3px;background:#e5edf4;border:1px solid #cfdae4;border-radius:999px;width:100%;margin:0 0 6px;box-sizing:border-box}.day1-view-switch button{flex:1;min-height:34px;border:0;border-radius:999px;background:transparent;color:#475569;font:800 12px/1.3 system-ui,sans-serif;cursor:pointer}.day1-view-switch button[aria-pressed="true"]{background:#113557;color:#fff;box-shadow:0 1px 4px #0f172a22}.day1-view-switch button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}[data-guide-pane][hidden]{display:none!important}
 #dock-days{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 #dock-days .day-chip{text-align:center;padding:7px 0;white-space:nowrap}
 #dock-days .day-chip div{font-size:11px}
@@ -2918,6 +2919,8 @@ function openMasterGuide(focusTab = 'day1') {
 
   if (focusTab === 'day1') {
     sheetBody.innerHTML = `
+      <div class="day1-view-switch" role="group" aria-label="攻略显示版本"><button type="button" data-day1-view="simple" aria-pressed="true" aria-controls="day1-simple-pane">简版</button><button type="button" data-day1-view="detail" aria-pressed="false" aria-controls="day1-detail-pane">详细版</button></div>
+      <div id="day1-simple-pane" data-guide-pane="simple" class="space-y-2.5">
       <div class="rounded-2xl bg-slate-900 text-white p-3 space-y-2">
         <div class="text-xs font-extrabold text-emerald-300">1/7 · 12:50 新千岁落地</div>
         <div class="text-base font-extrabold">机场 → 章月酒店</div>
@@ -2968,6 +2971,85 @@ function openMasterGuide(focusTab = 'day1') {
         <div class="flex items-start gap-2 py-1.5 border-b border-slate-100 last:border-0"><span class="text-[11px] tabular-nums font-extrabold w-[64px] shrink-0 text-slate-500">次日10:30</span><div class="min-w-0"><strong class="text-slate-900">万世阁 → 比罗夫大巴</strong><p class="text-[10.5px] text-slate-500">10:15退房；早餐07:00–09:00。大巴须提前预约。</p></div></div>
         <div class="flex flex-wrap gap-2"><a href="https://www.google.com/maps/dir/?api=1&amp;origin=Shogetsu%20Grand%20Hotel%2C%20Jozankei&amp;destination=Jozankei%20Manseikaku%20Hotel%20Milione%2C%20Sapporo&amp;travelmode=walking" target="_blank" rel="noopener noreferrer" class="inline-flex justify-center items-center gap-1 rounded-xl px-3 py-2 font-bold text-white text-[11px]" style="background:#047857;color:#fff;text-decoration:none;min-height:34px">章月 → 万世阁上车点 ↗</a></div>
         <details class="text-[10.5px] text-slate-600"><summary class="font-bold text-slate-800">酒店其他福利时间</summary><p>馒头茶15–19点；蜂蜜吧16–22点；甜点19–21:30；早咖啡7:30–10:30。</p></details>
+      </div>
+      </div>
+      <div id="day1-detail-pane" data-guide-pane="detail" class="space-y-2.5" hidden>
+      <div class="rounded-2xl bg-slate-900 text-white p-3 space-y-1.5 text-[11.5px]">
+        <div class="font-extrabold text-amber-300">📸 定山源泉公园营业时间 & P1 出片黄金窗</div>
+        <div class="text-slate-200 leading-relaxed">• <strong>公园营业时间</strong>：<strong>07:00 – 21:00</strong>（21:00 关园熄灯，距章月步行仅 <strong>3 分钟</strong>，官网欢迎穿浴衣散步）。</div>
+        <div class="text-slate-200 leading-relaxed">• <strong>拍 P1（全黑雪夜+木屋檐暖灯浴衣）</strong>：1/7 <strong>17:00–20:50</strong> 关园前任意时间皆可拍（建议国内自备花色浴衣+腰带，外穿羽绒服走到机位再脱外套速拍）。</div>
+      </div>
+
+      <div class="rounded-2xl border-2 border-purple-300 bg-purple-50/40 p-3 space-y-1.5 text-[11.5px]">
+        <div class="font-extrabold text-purple-950">🗓️ 1/7–1/8 章月拍照 + 晚餐 + 私汤精确流程</div>
+        <ol class="list-decimal pl-4 text-slate-700 space-y-1 leading-relaxed">
+          <li><strong>12:50 落地新千岁</strong>：用 Visit Japan Web 码快速通关取行李 → B1 乘 <strong>JR 快速 Airport</strong>（按实际出关时间搭乘，车程约37–45分钟；15点河童号未必赶得上）。</li>
+          <li><strong>15:00–15:55 乘河童号（赶得上且有座才选）</strong>：札幌站 27 号站台发车 → 15:55 到「定山溪神社前」，走 3 分钟 <strong>16:00 抵章月</strong>。</li>
+          <li><strong>16:00–16:40 入住休整 & 换装</strong>：前台办入住并选 <strong>19:00 档晚餐</strong> → 回房放行李稍作休整，换好浴衣外披厚羽绒服+防滑雪地靴。</li>
+          <li><strong>16:50–17:15【全黑雪夜拍 P1】</strong> <a href="https://www.google.com/maps/dir/?api=1&amp;origin=Shogetsu%20Grand%20Hotel%2C%20Jozankei&amp;destination=Jozankei%20Gensen%20Park%2C%20Sapporo&amp;travelmode=walking" target="_blank" rel="noopener noreferrer" class="inline-flex justify-center items-center gap-1 rounded-xl px-3 py-2 font-bold text-white text-[11px]" style="background:#047857;color:#fff;text-decoration:none;min-height:34px">章月→源泉公园 ↗</a>：16:48 天全黑后步行 3 分钟到 <strong>定山源泉公园</strong> 木屋檐/灯笼雪堆机位，拍 P1 同款雪夜回头氛围照（脱外套速拍 5–10 分钟防冻）。</li>
+          <li><strong>17:20–18:45 回酒店暖身 & 免费吃喝</strong>：直奔章月休息室免费吃 <strong>大黑馒头&热茶（19:00止）</strong> + <strong>8种世界蜂蜜吧</strong>，也可先泡大浴场回血。</li>
+          <li><strong>19:00–20:15 享用会席晚餐</strong>。</li>
+          <li><strong>20:20–20:50（可选补拍）</strong>：若还想补拍人更少的 P1 雪夜照，赶在公园 <strong>21:00 关门前</strong> 走 3 分钟速拍。</li>
+          <li><strong>21:00–21:50 泡 4F 预约私汤</strong>（提前 1 天约 ¥3,300 锁 21:00 档，饭后泡汤最舒服）→ 晚间甜点（至 21:30）→ 休息。</li>
+          <li><strong>次日 1/8 07:30–10:15</strong>：吃早餐（07:00–09:00）+ 休息室早咖啡（07:30–10:30）→ <strong>10:15 退房步行 3 分钟</strong> 到万世阁前坐 <strong>10:30 直达二世古大巴</strong>！ <a href="https://www.google.com/maps/dir/?api=1&amp;origin=Shogetsu%20Grand%20Hotel%2C%20Jozankei&amp;destination=Jozankei%20Manseikaku%20Hotel%20Milione%2C%20Sapporo&amp;travelmode=walking" target="_blank" rel="noopener noreferrer" class="inline-flex justify-center items-center gap-1 rounded-xl px-3 py-2 font-bold text-white text-[11px]" style="background:#047857;color:#fff;text-decoration:none;min-height:34px">章月→万世阁上车点 ↗</a></li>
+        </ol>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="text-xs font-extrabold text-slate-900">1/7 落地直去章月：交通时刻表 & 错车兜底</div><div class="flex flex-wrap gap-2"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Shogetsu%20Grand%20Hotel%2C%20Jozankei&amp;travelmode=transit" target="_blank" rel="noopener noreferrer" class="inline-flex justify-center items-center gap-1 rounded-xl px-3 py-2 font-bold text-white text-[11px]" style="background:#047857;color:#fff;text-decoration:none;min-height:34px">当前位置→章月 ↗</a><a href="https://www.google.com/maps/dir/?api=1&amp;origin=New%20Chitose%20Airport%2C%20Hokkaido&amp;destination=Shogetsu%20Grand%20Hotel%2C%20Jozankei&amp;travelmode=transit" target="_blank" rel="noopener noreferrer" class="inline-flex justify-center items-center gap-1 rounded-xl px-3 py-2 font-bold text-white text-[11px]" style="background:#047857;color:#fff;text-decoration:none;min-height:34px">机场→章月 ↗</a></div><p class="text-[10.5px] text-slate-600">Google Maps 已实测河童号及南北线＋12J/12H都能查到；地图默认当前时间，余票请以官方为准。</p>
+
+        <div class="rounded-2xl border-2 border-blue-300 bg-blue-50/40 p-3 space-y-2 text-[11.5px]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-slate-900">JR + 河童号（15:00赶早 / 16:00更稳）</span>
+            <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-extrabold shrink-0">¥2,690/人 ≈ 112元</span>
+          </div>
+          <div class="flex flex-wrap gap-2"><a href="https://www.google.com/maps/dir/?api=1&amp;origin=New%20Chitose%20Airport%2C%20Hokkaido&amp;destination=Sapporo%20Station%2C%20Sapporo&amp;travelmode=transit" target="_blank" rel="noopener noreferrer" class="inline-flex justify-center items-center gap-1 rounded-xl px-3 py-2 font-bold text-white text-[11px]" style="background:#047857;color:#fff;text-decoration:none;min-height:34px">机场→JR札幌站 ↗</a><a href="https://www.google.com/maps/dir/?api=1&amp;origin=Sapporo%20Station%2C%20Sapporo&amp;destination=Shogetsu%20Grand%20Hotel%2C%20Jozankei&amp;travelmode=transit" target="_blank" rel="noopener noreferrer" class="inline-flex justify-center items-center gap-1 rounded-xl px-3 py-2 font-bold text-white text-[11px]" style="background:#047857;color:#fff;text-decoration:none;min-height:34px">札幌→章月 公交 ↗</a></div><p class="text-slate-700 leading-relaxed"><strong>第 1 段 JR 快速 Airport</strong>（新千岁国内楼 B1 → 札幌站）：<strong>每小时 6 班（约 10 分钟一班）</strong>，37 分钟，<strong>¥1,230（≈51元）</strong>，刷 IC 卡免预约。12:50 落地后通关、取箱、步行到JR站的时间不确定；若订15:00河童号，建议14:00前已坐上JR，预留换乘和等车，无法保证赶上。</p>
+          <div class="bg-white rounded-xl p-2.5 border border-blue-200 space-y-1.5">
+            <div class="text-[11px] font-extrabold text-blue-950">🚌 河童号完整官方时刻表（札幌站 27 号站台 Hokuren 前 → 定山溪神社前 · 车程55分 · 网约¥1,460/原价¥1,700）</div>
+            <div class="flex flex-wrap gap-1 text-[10.5px]">
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">09:10→10:05</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">09:35→10:30</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">10:30→11:25</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">10:45→11:40</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">11:30→12:25</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">12:30→13:25</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">13:30→14:25</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">14:00→14:55</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">14:30→15:25</span>
+              <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-extrabold">★15:00→15:55（赶早有风险）</span>
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold border border-amber-300">16:00→16:55（较稳末班）</span>
+            </div>
+            <div class="text-[10.5px] text-slate-600 leading-relaxed">• 下车走 3 分钟即章月！搭 <strong>15:00 班</strong> 约 16:00 到，入住休整后时间充裕，天黑即可步行去拍雪夜照。<br>• <strong>河童号满座/错过末班</strong>：从札幌站乘南北线地铁约18分钟至真驹内站，3号站台换 <strong>12J / 12H</strong>（免预约），平日15:25、15:50、16:24、16:53、17:21、17:51、18:25发；约40–50分钟到定山溪神社前，走3分钟到章月。预计晚于19:00到请提前联系酒店，19:30晚餐红线。<a href="https://www.jotetsu.co.jp/bus/times/260401/makomanaieki-3-1.pdf" target="_blank" rel="noopener noreferrer" class="underline font-bold text-blue-700">官方时刻表 ↗</a><br>• 河童号当天不能线上预约，未订如现场有空座可乘，但不保证。</div>
+          </div>
+          <a href="https://jotetsu.quicktrip.jp/buy" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-blue-700 text-white text-[11px] font-extrabold active:scale-95 transition" style="display:inline-flex;margin:3px 4px 3px 0;padding:7px 12px;border-radius:10px;background:#1d4ed8;color:white;font-weight:700;text-decoration:none">预约河童号 · ¥1,460/人 ↗</a> <span class="text-slate-600">1/6 17:00 JST 前；避免重复订两班。<a href="https://www.jotetsu.co.jp/bus/kappa_liner/" target="_blank" rel="noopener noreferrer" class="underline">官方规则</a></span>
+          <div class="rounded-xl border border-amber-200 bg-amber-50 p-2.5 mt-2"><strong>更稳妥：冬季定山溪温泉机场直达巴士（非河童号）</strong><p>1/7 国际航站楼 15:15 → 章月酒店门口 17:14，¥3,500/人（两人¥7,000），一日一班、30席、必须预约；航班延误导致错过可联系退款。相比 15:55 河童号晚约79分钟，原傍晚拍照计划须缩短。北都交通原85号站定山溪线官网仍为全便运休，请勿按旧攻略候车。12/25查1/7官方售票日历已满座；有退票才考虑本班。考虑12:50国际航班抵达不确定，此班是有座时更稳的方案；比16点河童号到章月仅晚约16分钟，两人多¥1,620。若选择本班，17:14到酒店后入住换装，17:45–18:15拍雪夜照，其余保留19:00晚餐、21:00私汤。航班延误错过可联系全额退款；单纯过关迟到不保证享有同样规则。</p><a href="https://www.kosokubus.com/index.php?busCode=CP00101&amp;busType=0&amp;linkType=0%3Futm_source%3Dcrp_fjok&amp;page=bus_detail_rosen" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-700 text-white text-[11px] font-extrabold active:scale-95 transition" style="display:inline-flex;margin:3px 4px 3px 0;padding:7px 12px;border-radius:10px;background:#92400e;color:white;font-weight:700;text-decoration:none">预约机场直达 ↗</a><a href="https://jozankei-liner.jp/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-700 text-white text-[11px] font-extrabold active:scale-95 transition" style="display:inline-flex;margin:3px 4px 3px 0;padding:7px 12px;border-radius:10px;background:#334155;color:white;font-weight:700;text-decoration:none">官方时刻与规则 ↗</a></div>
+        </div>
+        <div id="makomanai-fallback-detail" class="rounded-2xl border-2 border-emerald-300 bg-emerald-50/70 p-3 space-y-2 text-[11.5px]">
+  <div class="flex items-center justify-between gap-2"><strong class="text-emerald-950 text-xs">方案 B｜真驹内普通巴士 · 免预约、到站就走</strong><span class="shrink-0 text-[10px] rounded-full bg-emerald-700 text-white font-bold px-2 py-0.5">¥2,270/人</span></div>
+  <div class="flex flex-wrap gap-2"><a href="https://www.google.com/maps/dir/?api=1&amp;origin=Sapporo%20Station%2C%20Sapporo&amp;destination=Makomanai%20Station%2C%20Sapporo&amp;travelmode=transit" target="_blank" rel="noopener noreferrer" class="inline-flex justify-center items-center gap-1 rounded-xl px-3 py-2 font-bold text-white text-[11px]" style="background:#047857;color:#fff;text-decoration:none;min-height:34px">札幌→真驹内 ↗</a><a href="https://www.google.com/maps/dir/?api=1&amp;origin=Makomanai%20Station%2C%20Sapporo&amp;destination=Shogetsu%20Grand%20Hotel%2C%20Jozankei&amp;travelmode=transit" target="_blank" rel="noopener noreferrer" class="inline-flex justify-center items-center gap-1 rounded-xl px-3 py-2 font-bold text-white text-[11px]" style="background:#047857;color:#fff;text-decoration:none;min-height:34px">真驹内→章月 ↗</a></div><p class="text-slate-700">河童号没空位、来不及或不想等16:00，就走此路线。全程单独票价两人 <strong>¥4,540</strong>（比河童号网约两人少¥840；IC卡如适用换乘优惠可能更低）。JR札幌站之后约65–90分钟，包含换乘、等车与步行，冬季可能延误。</p>
+  <ol class="list-decimal pl-4 space-y-2 text-slate-700 leading-relaxed">
+    <li><strong>新千岁机场 → JR札幌站</strong>：国内航站楼B1的JR快速 Airport，约37–45分钟，¥1,230/人。国际出关后沿「JR線」标识走到国内楼B1，拖行李找电梯。</li>
+    <li><strong>JR札幌站 → 地铁さっぽろ N06</strong>：JR出闸后走地下通道跟着绿色「地下鉄 南北線」指示，约5–10分钟（预留10–15分钟）；不是蓝色「東豊線」。刷IC卡进地铁，<strong>1号站台、真駒内（Makomanai）行</strong>，坐到终点N16（10站，约18分钟，¥290）。<a href="https://www.city.sapporo.jp/documents/159423/sapporo.pdf" target="_blank" rel="noopener noreferrer" class="text-emerald-800 underline">札幌地铁官方构内图 ↗</a></li>
+    <li><strong>真驹内站 → 3号巴士站台</strong>：出闸跟「バスのりば」标牌走到站前公交区，约2–5分钟。认准 <code>12J 定山渓車庫前</code> 或 <code>12H 豊平峡温泉</code>，两种都经定山溪神社前，均免预约。普通路巴士¥750/人，原则后门上车、前门下车，刷同一张Suica/PASMO/Kitaca等IC卡上下车；行李自行看管、不要堵通道。</li>
+    <li><strong>下车：定山渓神社前</strong>（Jozankei Jinja-mae）。路线会经过同名站两次，按官方时刻表第一处神社前下车；从站步行约3分钟到章月（约150–250米估算，按现场地图，注意过街和积雪），提前按下车铃。<a href="https://www.google.com/maps/dir/?api=1&amp;origin=%E5%AE%9A%E5%B1%B1%E6%B8%93%E7%A5%9E%E7%A4%BE%E5%89%8D&amp;destination=%E7%AB%A0%E6%9C%88%E3%82%B0%E3%83%A9%E3%83%B3%E3%83%89%E3%83%9B%E3%83%86%E3%83%AB&amp;travelmode=walking" target="_blank" rel="noopener noreferrer" class="text-emerald-800 underline">最后一段步行导航 ↗</a></li>
+  </ol>
+  <div class="rounded-xl bg-white border border-emerald-200 p-2.5"><strong>1/7 周四 · 真驹内3号站台 → 定山溪神社前（按第一处停靠；全为日本时间）</strong>
+   <div class="grid grid-cols-3 gap-1 mt-1 text-[10.5px]"><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>14:48→15:30</strong><br>12H</div><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>15:25→16:06</strong><br>12J</div><div class="rounded-lg bg-emerald-100 text-emerald-950 p-1.5"><strong>15:50→16:30</strong><br>12H</div><div class="rounded-lg bg-emerald-100 text-emerald-950 p-1.5"><strong>16:24→17:05</strong><br>12J</div><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>16:53→17:34</strong><br>12H</div><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>17:21→18:02</strong><br>12J</div><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>17:51→18:31</strong><br>12H</div><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>18:25→19:05</strong><br>12J · 偏晚</div><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>19:25→20:05</strong><br>12J · 晚餐风险</div><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>20:14→20:54</strong><br>12J · 晚餐风险</div><div class="rounded-lg bg-slate-50 text-slate-700 p-1.5"><strong>20:40→21:18</strong><br>12J · 晚餐风险</div></div>
+   <p class="mt-1">例：15:00抵JR札幌站 → 约15:10–15:20乘地铁 → 约15:28–15:38到真驹内 → 15:50巴士 → 16:30神社前 → 约16:33章月。若错过15:50，16:24发、17:05到。18:25发车预计19:05到，须先联系酒店，晚餐19:30红线。以上为计划，不保证准点与上车容量。</p>
+   <div class="flex flex-wrap gap-1"><a href="https://www.jotetsu.co.jp/bus/global/qlqoi200000002wi-att/qlqoi20000000bdz.pdf#page=5" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-lg bg-emerald-700 text-white font-bold">官方中文完整时刻表 ↗</a><a href="https://www.jotetsu.co.jp/bus/times/260401/makomanaieki-3-1.pdf" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-lg bg-slate-100 text-slate-800 font-bold">真驹内站牌时刻 ↗</a><a href="https://www.google.com/maps/search/?api=1&amp;query=%E7%9C%9F%E9%A7%92%E5%86%85%E9%A7%85" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-lg bg-slate-100 text-slate-800 font-bold">真驹内地图 ↗</a></div>
+  </div>
+</div>
+      </div>
+
+      <div class="rounded-2xl border border-amber-200 bg-amber-50/50 p-3 space-y-1.5 text-[11.5px]">
+        <div class="font-extrabold text-amber-950">♨️ 章月私汤 & 馆内免费福利（已定高级双床 ¥2,282）</div>
+        <ul class="list-disc pl-4 text-slate-700 space-y-1 leading-relaxed">
+          <li><strong>4F 私汤（山渓の湯 / 瞑想の湯）</strong>：16:00–23:00（每整点 50 分钟）。<strong>最迟入住前一天预约（建议现在联系） ¥3,300（≈137元）</strong>，当天现场约已涨至 <strong>¥4,400（≈182元）</strong>，提前约省 ¥1,100 且锁黄金时段！</li>
+          <li><strong>免费休息室</strong>：大黑馒头&茶 <strong>15:00–19:00</strong>｜8种世界蜂蜜吧 <strong>16:00–22:00</strong>｜晚间甜点 <strong>19:00–21:30</strong>｜早间咖啡甜点 <strong>07:30–10:30</strong>。</li>
+          <li><strong>晚餐档次与 12 月最新红线</strong>：携程不提前选档，<strong>到店办入住时前台选 18:00 或 19:00</strong>（也可约私汤时一并备注）。官网最新规定：须 <strong>19:00 前入住</strong>，<strong>超过 19:30 到店直接取消晚餐且不退费</strong>，晚到须 17:00 前致电。</li>
+        </ul>
+        <a href="https://www.shogetsugrand.com/contact" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-700 text-white text-[11px] font-extrabold active:scale-95 transition" style="display:inline-flex;margin:3px 4px 3px 0;padding:7px 12px;border-radius:10px;background:#92400e;color:white;font-weight:700;text-decoration:none">预约 1/7 21:00 私汤 ↗</a> <span class="text-slate-600">须等酒店确认；仅两间，临近3天请按官网电话联系。</span>
+      </div>
       </div>
     `;
   } else if (focusTab === 'day2') {
@@ -3092,6 +3174,17 @@ function openMasterGuide(focusTab = 'day1') {
     `;
   }
 
+  if(focusTab==='day1'){
+    const buttons=[...sheetBody.querySelectorAll('[data-day1-view]')];
+    const panes=[...sheetBody.querySelectorAll('[data-guide-pane]')];
+    function selectDay1View(view){
+      buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.day1View===view)));
+      panes.forEach(pane=>{pane.hidden=pane.dataset.guidePane!==view});
+      sheetBody.scrollTop=0;
+    }
+    buttons.forEach(btn=>btn.addEventListener('click',()=>selectDay1View(btn.dataset.day1View)));
+    selectDay1View('simple');
+  }
   if(focusTab==='day4'){
 
     const groups=[
